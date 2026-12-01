@@ -9,12 +9,12 @@
   <img src="others/images/others/feature_img.webp" alt="Download AIO Video Downloader">
 </a>
 
-[![License](https://img.shields.io/badge/License-Source--Only-red?style=plastic)](license.md)
-[![Platform](https://img.shields.io/badge/Platform-Android%2011.0%2B-blue?style=plastic)](https://tubeaio.com)
-[![Website](https://img.shields.io/badge/Website-tubeaio.com-orange?style=plastic&logo=google-chrome&logoColor=white)](https://tubeaio.com)
-[![Downloads](https://img.shields.io/github/downloads/shibafoss/AIO-Video-Downloader/total?style=plastic&color=brightgreen&label=Downloads)](https://github.com/shibafoss/AIO-Video-Downloader/releases/)
-[![Stars](https://img.shields.io/github/stars/shibafoss/AIO-Video-Downloader?style=plastic&color=gold&label=Stars)](https://github.com/shibaFoss/AIO-Video-Downloader/stargazers)
-[![Instagram](https://img.shields.io/badge/Instagram-@shibafoss-ff69b4?style=plastic&logo=instagram&logoColor=white)](https://instagram.com/shibafoss)
+[![License](https://img.shields.io/badge/License-Source--Only-red?style=flat)](LICENSE.md)
+[![Platform](https://img.shields.io/badge/Platform-Android%2011.0%2B-blue?style=flat)](https://tubeaio.com)
+[![Website](https://img.shields.io/badge/Website-tubeaio.com-orange?style=flat&logo=google-chrome&logoColor=white)](https://tubeaio.com)
+[![Downloads](https://img.shields.io/github/downloads/shibafoss/AIO-Video-Downloader/total?style=flat&color=brightgreen&label=Downloads)](https://github.com/shibafoss/AIO-Video-Downloader/releases/)
+[![Stars](https://img.shields.io/github/stars/shibafoss/AIO-Video-Downloader?style=flat&color=gold&label=Stars)](https://github.com/shibaFoss/AIO-Video-Downloader/stargazers)
+[![Instagram](https://img.shields.io/badge/Instagram-@shibafoss-ff69b4?style=flat&logo=instagram&logoColor=white)](https://instagram.com/shibafoss)
 <br/>
 
 <a href="https://tubeaio.com/">
@@ -24,7 +24,7 @@
 
 ## 📌 About the Project
 
-Welcome to **TubeAIO NextGen** — a ground-up reimagining of the beloved [AIO Video Downloader](https://github.com/shibaFoss/AIO-Video-Downloader), one of the most popular source-available video downloaders on GitHub with thousands of downloads and a thriving user base.
+Welcome to **TubeAIO NextGen** — a ground-up reimagining of the beloved [AIO Video Downloader](https://github.com/shibaFoss/AIO-Video-Downloader/tree/main), one of the most popular source-available video downloaders on GitHub with thousands of downloads and a thriving user base.
 
 ### Why a rewrite?
 
@@ -34,7 +34,7 @@ So we made a bold decision: **start fresh.**
 
 TubeAIO NextGen is a complete rebuild. Every module, every decision, every line of code has been reconsidered from the ground up — not because the old way was wrong, but because the future we want to build demands a stronger foundation. The spirit of AIO remains unchanged: private, ad-free, and user-focused. But now it's built to scale, evolve, and surprise you.
 
-> 🔗 **Coming from the original AIO?** This project is a fresh branch of the original AIO Video Downloader. For the current stable release, visit the [legacy AIO repo](https://github.com/shibaFoss/AIO-Video-Downloader). TubeAIO NextGen is a sibling project with an expanded vision and a fully redesigned architecture.
+> 🔗 **Coming from the original AIO?** This project is a fresh branch of the original AIO Video Downloader. For the current stable release, visit the [legacy AIO Video Downloader Branch](https://github.com/shibaFoss/AIO-Video-Downloader/tree/main). TubeAIO NextGen is a sibling project with an expanded vision and a fully redesigned architecture.
 
 ## 🎯 Our Vision — What We're Building
 
@@ -42,7 +42,7 @@ This isn't just an update. It's a statement of intent. Here's what the NextGen p
 
 | Feature                            | Description                                                                    |
 |:-----------------------------------|:-------------------------------------------------------------------------------|
-| 🤖 **Smart Recommendation Engine** | Personalized recommendations based on your watch history and activity.         |
+| 🤖 **Recommendation Engine** | Personalized recommendations based on your watch history and activity.         |
 | 🎵 **Robust Background Audio**     | Keep music and podcasts playing while using other apps or locking your screen. |
 | 🌐 **Built-in Ad-Free Browser**    | Browse without ads with a built-in video grabber for supported content.        |
 | 🎬 **Movie Download Section**      | Search movie sources, stream, or download films from within the app.           |
@@ -99,7 +99,7 @@ And of course — **everything the original AIO had, and more.** We're not leavi
 > For a stable, fully-featured experience, please continue using **AIO Pro** (the original AIO Video Downloader), which is actively maintained and available for download.
 >
 > 👉 **[Download AIO Pro (Stable)](https://github.com/shibaFoss/AIO-Video-Downloader/releases)**  
-> 👉 **[Visit the legacy repository](https://github.com/shibaFoss/AIO-Video-Downloader)**
+> 👉 **[Visit the legacy repository](https://github.com/shibaFoss/AIO-Video-Downloader/tree/main)**
 
 > ### ⚠️ **Source-Only Repository — No Contributions Accepted**
 >

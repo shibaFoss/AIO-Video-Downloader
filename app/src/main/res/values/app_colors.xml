@@ -1,52 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<color name="color_primary">#232323</color>
-	<color name="color_primary_dark">#161616</color>
-	<color name="color_primary_variant">#424242</color>
-	<color name="color_on_primary">#ffffff</color>
-	
-	<color name="color_secondary">#F0570B</color>
-	<color name="color_secondary_variant">#963A00</color>
-	<color name="color_on_secondary">#ffffff</color>
-	
-	<color name="color_background">#ffffff</color>
-	<color name="color_surface">#F6F6F6</color>
-	<color name="color_on_background">#2E2E2E</color>
-	<color name="color_on_surface">#515151</color>
-	<color name="color_cardview_drawable_tint">@color/color_on_secondary</color>
-	
-	<color name="color_action_bar_bg">#FEFEFE</color>
-	<color name="color_navigation_bar_bg">@color/color_action_bar_bg</color>
-	
-	<color name="color_text_primary">#3E3D3D</color>
-	<color name="color_text_secondary">#616161</color>
-	<color name="color_text_hint">#939393</color>
-	<color name="color_text_subheading">#4A4A4A</color>
-	
-	<color name="color_deep_blue">#0B366C</color>
-	<color name="color_yellow_accent">#FFC107</color>
-	<color name="color_yellow_accent_variant">#FF9800</color>
-	<color name="color_green">#009688</color>
-	<color name="color_green_lite">#D5EDE5</color>
-	
-	<color name="color_error">#E42610</color>
-	<color name="color_error_dark">#A4251D</color>
-	<color name="color_on_error">#ffffff</color>
-	
-	<color name="transparent_white">#AEFFFFFF</color>
-	<color name="color_transparent">#00000000</color>
-	<color name="transparent_dark">#0A000000</color>
-	<color name="transparent_darker">#4F000000</color>
-	
-	<color name="color_border_gray">#C6CACC</color>
-	<color name="color_pure_black">#000000</color>
-	<color name="color_black_light">#dd000000</color>
-	<color name="color_black_light_secondary">#89000000</color>
-	<color name="color_black_lighter">#55000000</color>
-	<color name="color_black_deep_lighter">#d3000000</color>
-	
-	<color name="color_toast_view_bg">@color/color_background</color>
-	<color name="color_actionbar_title_bg">@color/color_background</color>
-	<color name="color_cardview_bg">@color/color_background</color>
-	<color name="color_cardview_title_bg">@color/color_surface</color>
+    <color name="color_primary">#232323</color>
+    <color name="color_primary_dark">#161616</color>
+    <color name="color_primary_variant">#424242</color>
+    <color name="color_on_primary">#ffffff</color>
+
+    <color name="color_secondary">#F0570B</color>
+    <color name="color_secondary_variant">#963A00</color>
+    <color name="color_on_secondary">#ffffff</color>
+
+    <color name="color_background">#ffffff</color>
+    <color name="color_surface">#F6F6F6</color>
+    <color name="color_on_background">#2E2E2E</color>
+    <color name="color_on_surface">#515151</color>
+    <color name="color_cardview_drawable_tint">@color/color_on_secondary</color>
+
+    <color name="color_action_bar_bg">#FEFEFE</color>
+    <color name="color_navigation_bar_bg">@color/color_action_bar_bg</color>
+
+    <color name="color_text_primary">#3E3D3D</color>
+    <color name="color_text_secondary">#616161</color>
+    <color name="color_text_hint">#939393</color>
+    <color name="color_text_subheading">#4A4A4A</color>
+
+    <color name="color_deep_blue">#0B366C</color>
+    <color name="color_yellow_accent">#FFC107</color>
+    <color name="color_yellow_accent_variant">#FF9800</color>
+    <color name="color_green">#009688</color>
+    <color name="color_green_lite">#D5EDE5</color>
+
+    <color name="color_error">#E42610</color>
+    <color name="color_error_dark">#A4251D</color>
+    <color name="color_on_error">#ffffff</color>
+
+    <color name="transparent_white">#AEFFFFFF</color>
+    <color name="color_transparent">#00000000</color>
+    <color name="transparent_dark">#0A000000</color>
+    <color name="transparent_darker">#4F000000</color>
+
+    <color name="color_border_gray">#C6CACC</color>
+    <color name="color_pure_black">#000000</color>
+    <color name="color_black_light">#dd000000</color>
+    <color name="color_black_light_secondary">#89000000</color>
+    <color name="color_black_lighter">#55000000</color>
+    <color name="color_black_deep_lighter">#d3000000</color>
+
+    <color name="color_toast_view_bg">@color/color_background</color>
+    <color name="color_actionbar_title_bg">@color/color_background</color>
+    <color name="color_cardview_bg">@color/color_background</color>
+    <color name="color_cardview_title_bg">@color/color_surface</color>
 </resources>

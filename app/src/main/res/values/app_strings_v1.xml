@@ -1,66 +1,66 @@
 <resources>
-    <string name="blank" translatable="false">__</string>
-    <string name="brand" translatable="false">TubeAIO</string>
-    <string name="brand_player" translatable="false">TubeAIO Player</string>
-
-    <string name="brand_full" translatable="false">TubeAIO - NextGen</string>
-    <string name="app_full" translatable="false">Tube AIO - NextGen</string>
-
-    <string name="dl_folder" translatable="false">TubeAIO Downloads</string>
-    <string name="folder_images" translatable="false">TubeAIO Images</string>
-    <string name="folder_videos" translatable="false">TubeAIO Videos</string>
-    <string name="folder_sounds" translatable="false">TubeAIO Sounds</string>
-    <string name="folder_docs" translatable="false">TubeAIO Documents</string>
-    <string name="folder_programs" translatable="false">TubeAIO Programs</string>
-    <string name="folder_archives" translatable="false">TubeAIO Archives</string>
-    <string name="folder_others" translatable="false">TubeAIO Others</string>
-
-    <string name="label_others" translatable="false">Others</string>
-    <string name="label_images" translatable="false">Images</string>
-    <string name="label_documents" translatable="false">Documents</string>
-    <string name="label_videos" translatable="false">Videos</string>
-    <string name="label_programs" translatable="false">Programs</string>
-    <string name="label_archives" translatable="false">Archives</string>
-    <string name="label_sounds" translatable="false">Sound</string>
-
-    <string name="url_home" translatable="false">https://tubeaio.com/</string>
-    <string name="url_project_twitter" translatable="false">https://x.com/shibafoss</string>
-    <string name="url_project_github" translatable="false">https://github.com/shibaFoss/AIO-Video-Downloader</string>
-    <string name="url_pocketbase" translatable="false">https://cloud.tubeaio.com</string>
-    <string name="url_privacy" translatable="false">https://privacy.tubeaio.com/</string>
-    <string name="url_terms" translatable="false">https://terms.tubeaio.com/</string>
-    <string name="url_google" translatable="false">https://google.com/</string>
-    <string name="url_youtube" translatable="false">https://youtube.com/</string>
-    <string name="url_facebook" translatable="false">https://facebook.com/</string>
-    <string name="url_instagram" translatable="false">https://instagram.com/</string>
-    <string name="url_reddit" translatable="false">https://reddit.com/</string>
-    <string name="url_twitter" translatable="false">https://twitter.com/</string>
-    <string name="url_x" translatable="false">https://x.com/</string>
-    <string name="url_tiktok" translatable="false">https://tiktok.com/</string>
-    <string name="url_twitch" translatable="false">https://twitch.tv/</string>
-    <string name="url_vimeo" translatable="false">https://vimeo.com/</string>
-    <string name="url_dailymotion" translatable="false">https://dailymotion.com/</string>
-    <string name="url_linkedin" translatable="false">https://linkedin.com/</string>
-    <string name="url_pinterest" translatable="false">https://pinterest.com/</string>
-    <string name="url_snapchat" translatable="false">https://snapchat.com/</string>
-    <string name="url_whatsapp" translatable="false">https://whatsapp.com/</string>
-    <string name="url_telegram" translatable="false">https://telegram.org/</string>
-    <string name="url_discord" translatable="false">https://discord.com/</string>
-    <string name="url_github" translatable="false">https://github.com/</string>
-    <string name="url_medium" translatable="false">https://medium.com/</string>
-    <string name="url_spotify" translatable="false">https://spotify.com/</string>
-    <string name="url_netflix" translatable="false">https://netflix.com/</string>
-    <string name="url_onlyfans" translatable="false">https://onlyfans.com/</string>
-    <string name="url_pornhub" translatable="false">https://pornhub.com/</string>
-    <string name="url_xvideos" translatable="false">https://xvideos.com/</string>
-    <string name="url_archiveorg" translatable="false">https://archive.org/</string>
-    <string name="url_vk" translatable="false">https://vk.com/</string>
-    <string name="url_rumble" translatable="false">https://rumble.com/</string>
-    <string name="url_odysee" translatable="false">https://odysee.com/</string>
-
-    <string name="dir_whatsapp_status" translatable="false">/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/.Statuses/</string>
-    <string name="ua_downloads" translatable="false">Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36</string>
-    <string name="ua_browser_mobile" translatable="false">Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36</string>
-    <string name="ua_browser_desktop" translatable="false">Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36</string>
+	<string name="blank" translatable="false">__</string>
+	<string name="brand" translatable="false">TubeAIO</string>
+	<string name="brand_player" translatable="false">TubeAIO Player</string>
+	
+	<string name="brand_full" translatable="false">TubeAIO - NextGen</string>
+	<string name="app_full" translatable="false">Tube AIO - NextGen</string>
+	
+	<string name="dl_folder" translatable="false">TubeAIO Downloads</string>
+	<string name="folder_images" translatable="false">TubeAIO Images</string>
+	<string name="folder_videos" translatable="false">TubeAIO Videos</string>
+	<string name="folder_sounds" translatable="false">TubeAIO Sounds</string>
+	<string name="folder_docs" translatable="false">TubeAIO Documents</string>
+	<string name="folder_programs" translatable="false">TubeAIO Programs</string>
+	<string name="folder_archives" translatable="false">TubeAIO Archives</string>
+	<string name="folder_others" translatable="false">TubeAIO Others</string>
+	
+	<string name="label_others" translatable="false">Others</string>
+	<string name="label_images" translatable="false">Images</string>
+	<string name="label_documents" translatable="false">Documents</string>
+	<string name="label_videos" translatable="false">Videos</string>
+	<string name="label_programs" translatable="false">Programs</string>
+	<string name="label_archives" translatable="false">Archives</string>
+	<string name="label_sounds" translatable="false">Sound</string>
+	
+	<string name="url_home" translatable="false">https://tubeaio.com/</string>
+	<string name="url_project_twitter" translatable="false">https://x.com/shibafoss</string>
+	<string name="url_project_github" translatable="false">https://github.com/shibaFoss/AIO-Video-Downloader</string>
+	<string name="url_pocketbase" translatable="false">https://cloud.tubeaio.com</string>
+	<string name="url_privacy" translatable="false">https://privacy.tubeaio.com/</string>
+	<string name="url_terms" translatable="false">https://terms.tubeaio.com/</string>
+	<string name="url_google" translatable="false">https://google.com/</string>
+	<string name="url_youtube" translatable="false">https://youtube.com/</string>
+	<string name="url_facebook" translatable="false">https://facebook.com/</string>
+	<string name="url_instagram" translatable="false">https://instagram.com/</string>
+	<string name="url_reddit" translatable="false">https://reddit.com/</string>
+	<string name="url_twitter" translatable="false">https://twitter.com/</string>
+	<string name="url_x" translatable="false">https://x.com/</string>
+	<string name="url_tiktok" translatable="false">https://tiktok.com/</string>
+	<string name="url_twitch" translatable="false">https://twitch.tv/</string>
+	<string name="url_vimeo" translatable="false">https://vimeo.com/</string>
+	<string name="url_dailymotion" translatable="false">https://dailymotion.com/</string>
+	<string name="url_linkedin" translatable="false">https://linkedin.com/</string>
+	<string name="url_pinterest" translatable="false">https://pinterest.com/</string>
+	<string name="url_snapchat" translatable="false">https://snapchat.com/</string>
+	<string name="url_whatsapp" translatable="false">https://whatsapp.com/</string>
+	<string name="url_telegram" translatable="false">https://telegram.org/</string>
+	<string name="url_discord" translatable="false">https://discord.com/</string>
+	<string name="url_github" translatable="false">https://github.com/</string>
+	<string name="url_medium" translatable="false">https://medium.com/</string>
+	<string name="url_spotify" translatable="false">https://spotify.com/</string>
+	<string name="url_netflix" translatable="false">https://netflix.com/</string>
+	<string name="url_onlyfans" translatable="false">https://onlyfans.com/</string>
+	<string name="url_pornhub" translatable="false">https://pornhub.com/</string>
+	<string name="url_xvideos" translatable="false">https://xvideos.com/</string>
+	<string name="url_archiveorg" translatable="false">https://archive.org/</string>
+	<string name="url_vk" translatable="false">https://vk.com/</string>
+	<string name="url_rumble" translatable="false">https://rumble.com/</string>
+	<string name="url_odysee" translatable="false">https://odysee.com/</string>
+	
+	<string name="dir_whatsapp_status" translatable="false">/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/.Statuses/</string>
+	<string name="ua_downloads" translatable="false">Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36</string>
+	<string name="ua_browser_mobile" translatable="false">Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36</string>
+	<string name="ua_browser_desktop" translatable="false">Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36</string>
 
 </resources>

@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-public class GridSpacingDecoration extends RecyclerView.ItemDecoration {
+public final class GridSpacingDecoration extends RecyclerView.ItemDecoration {
 	private final int spacingPx;
 	
 	public GridSpacingDecoration(int spacingPx) {

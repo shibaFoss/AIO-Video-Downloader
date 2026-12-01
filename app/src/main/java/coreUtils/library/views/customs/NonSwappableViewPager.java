@@ -8,7 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.viewpager.widget.ViewPager;
 
-public class NonSwappableViewPager extends ViewPager {
+public final class NonSwappableViewPager extends ViewPager {
 	private boolean isPagingEnabled = true;
 	
 	public NonSwappableViewPager(@NonNull Context context) {

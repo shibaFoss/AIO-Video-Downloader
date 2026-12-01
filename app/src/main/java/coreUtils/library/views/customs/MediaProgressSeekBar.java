@@ -17,7 +17,7 @@ import androidx.core.content.res.ResourcesCompat;
 
 import com.tubeaio.R;
 
-public class MediaProgressSeekBar extends View {
+public final class MediaProgressSeekBar extends View {
 
   private static final float PRESSED_THUMB_SCALE = 1.35f;
 

@@ -34,7 +34,7 @@ import coreUtils.base.BaseActivity;
 import coreUtils.library.process.LoggerUtils;
 import coreUtils.library.strings.StringHelper;
 
-public class StylizedDialogBuilder {
+public final class StylizedDialogBuilder {
 	
 	private final LoggerUtils logger = LoggerUtils.from(getClass());
 	private final WeakReference<BaseActivity<?>> weakActivityRef;

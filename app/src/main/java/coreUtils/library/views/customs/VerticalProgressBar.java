@@ -13,7 +13,7 @@ import androidx.core.content.ContextCompat;
 
 import com.tubeaio.R;
 
-public class VerticalProgressBar extends View {
+public final class VerticalProgressBar extends View {
 	
 	private static final int TRACK_WIDTH_DP = 10;
 	private static final int TOUCH_WIDTH_DP = 48;

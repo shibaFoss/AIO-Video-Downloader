@@ -25,7 +25,7 @@ import coreUtils.library.networks.URLUtility;
 import coreUtils.library.strings.StringHelper;
 
 @SuppressWarnings("ALL")
-public class StylizedToastView extends Toast {
+public final class StylizedToastView extends Toast {
 	
 	private final View rootView;
 	private final TextView textView;

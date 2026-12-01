@@ -5,21 +5,6 @@ import android.webkit.MimeTypeMap;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Utility class for handling file extensions, MIME type mapping, and file
- * format detection. This class provides methods to extract file extensions
- * from filenames or URLs, convert between extensions and MIME types, and
- * determine file formats based on their extension.
- *
- * <p>MIME type mappings are based on common media, document, and application
- * formats. The class uses the system's {@link MimeTypeMap} for standard
- * mappings and supplements it with custom mappings for additional formats.
- *
- * <p>All methods are static and thread-safe. The class is final and cannot
- * be extended.
- *
- * @see MimeTypeMap
- */
 public final class FileExtensions {
 
   public static final String[] ARCHIVE_EXTENSIONS = {

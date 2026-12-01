@@ -27,7 +27,7 @@ import com.bumptech.glide.request.transition.Transition;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CarouselImageView extends View {
+public final class CarouselImageView extends View {
 	
 	private static final long AUTO_SCROLL_DELAY = 4500;
 	private final List<Bitmap> bitmaps = new ArrayList<>();

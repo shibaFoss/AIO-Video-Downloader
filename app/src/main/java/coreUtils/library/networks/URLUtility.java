@@ -1,6 +1,5 @@
 package coreUtils.library.networks;
 
-import static java.net.URLEncoder.encode;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import android.os.Build;
@@ -8,7 +7,6 @@ import android.util.Patterns;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 
 import org.jetbrains.annotations.NotNull;
 import org.jsoup.Jsoup;
@@ -248,7 +246,7 @@ public final class URLUtility {
       newUrl.append('=');
 
       if (encode) {
-        newUrl.append(encode(value, StandardCharsets.UTF_8.name()));
+        newUrl.append(URLEncoder.encode(value, StandardCharsets.UTF_8.name()));
       } else newUrl.append(value);
       return newUrl.toString();
     } catch (Throwable error) {
@@ -311,10 +309,13 @@ public final class URLUtility {
   }
 
   @NonNull
-  @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
   public static String encodeURL(@NonNull String url) {
     try {
-      return encode(url, UTF_8);
+	    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+		    return URLEncoder.encode(url, UTF_8);
+	    } else {
+        return URLEncoder.encode(url, UTF_8.name());
+      }
     } catch (Exception error) {
       logger.error("Error found while encoding an url:", error);
       return "";
@@ -322,10 +323,13 @@ public final class URLUtility {
   }
 
   @NonNull
-  @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
   public static String decodeURL(@NonNull String url) {
     try {
-      return URLDecoder.decode(url, UTF_8);
+	    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+		    return URLDecoder.decode(url, UTF_8);
+	    } else {
+		    return URLDecoder.decode(url, UTF_8.name());
+	    }
     } catch (Exception error) {
       logger.error("Error found while decoding an url:", error);
       return "";

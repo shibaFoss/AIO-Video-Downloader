@@ -21,7 +21,7 @@ import java.util.Locale;
 import coreUtils.library.process.LoggerUtils;
 import coreUtils.library.process.ThreadTask;
 
-public class TextViewsUtils {
+public final class TextViewsUtils {
 	
 	private static final LoggerUtils logger = LoggerUtils.from(TextViewsUtils.class);
 	

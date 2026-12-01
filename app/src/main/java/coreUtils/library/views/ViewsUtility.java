@@ -57,7 +57,7 @@ import coreUtils.library.process.ThreadTask;
 import coreUtils.library.storage.FileStorageUtility;
 import coreUtils.library.strings.StringHelper;
 
-public class ViewsUtility {
+public final class ViewsUtility {
 	private static final LoggerUtils logger = LoggerUtils.from(TextViewsUtils.class);
 	
 	private ViewsUtility() {}

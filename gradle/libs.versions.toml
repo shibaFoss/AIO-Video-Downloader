@@ -29,6 +29,9 @@ mp4-iso-parser = "1.1.22"
 newpipe-extractor = "0.26.5"
 jsoup = "1.24.1"
 autolink = "0.12.0"
+nicehttp = "0.4.18"
+okhttp-sse = "5.5.1"
+retrofit = "3.0.0"
 
 # ----------------------------------------------------------------------------
 # 4. UI & Animation Library Versions
@@ -70,6 +73,10 @@ mp4-iso-parser = { module = "com.googlecode.mp4parser:isoparser", version.ref = 
 newpipe-extractor = { module = "com.github.TeamNewPipe:NewPipeExtractor", version.ref = "newpipe-extractor" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 autolink = { module = "org.nibor.autolink:autolink", version.ref = "autolink" }
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
+retrofit-converter-moshi = { module = "com.squareup.retrofit2:converter-moshi", version.ref = "retrofit" }
+okhttp-sse = { module = "com.squareup.okhttp3:okhttp-sse", version.ref = "okhttp-sse" }
+nicehttp = { module = "com.github.Blatzar:NiceHttp", version.ref = "nicehttp" }
 
 # ----------------------------------------------------------------------------
 # 4. Database Libraries

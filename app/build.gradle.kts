@@ -190,6 +190,11 @@ dependencies {
 	implementation(libs.jsoup)
 	implementation(libs.autolink)
 	
+	implementation(libs.nicehttp)
+	implementation(libs.okhttp.sse)
+	implementation(libs.retrofit)
+	implementation(libs.retrofit.converter.moshi)
+	
 	// UI & Animation Libraries
 	implementation(libs.glide)
 	implementation(libs.lottie)

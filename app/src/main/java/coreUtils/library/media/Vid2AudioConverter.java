@@ -18,65 +18,38 @@ import java.util.concurrent.atomic.AtomicReference;
 import coreUtils.library.process.LoggerUtils;
 import coreUtils.library.process.ThreadTask;
 
-/**
- * Extracts the first audio track of a media file into a standalone audio file.
- *
- * <p>MP3 frames are already standalone, so they are copied straight into a plain file. AAC is
- * wrapped in MP4 and Opus or Vorbis in WebM, because those are the containers
- * {@link MediaMuxer} can write; any other MIME type is refused with a message that names it.
- *
- * <p>The work runs on a {@link ThreadTask}, so callers get progress callbacks, {@link #cancel()}
- * and automatic cancellation when the {@link LifecycleOwner} is destroyed. One extraction runs at
- * a time per instance: a second call cancels the first before starting.
- */
 public final class Vid2AudioConverter {
 
   private static final LoggerUtils logger = LoggerUtils.from(Vid2AudioConverter.class);
-
-  /** Floor for the read buffer when the track does not report {@code max-input-size}. */
   private static final int MIN_BUFFER_BYTES = 1024 * 1024;
-
-  /**
-   * One extraction at a time per instance. A second run waits here until the first has released
-   * its handles and removed its partial file, so the two never touch the same output path at
-   * once — cancelling the first run is asynchronous, so both can be alive together.
-   */
   private final Object extractionLock = new Object();
-
-  /** Written by {@link #extractAudio}, read by the background loop of that same run. */
   private volatile ThreadTask<String, Integer> conversionTask;
 
   public void extractAudio(@Nullable LifecycleOwner owner,
                            @NonNull String inputFile,
                            @NonNull String outputFile,
                            @NonNull ConversionListener listener) {
-
-    if (owner != null
-        && owner.getLifecycle().getCurrentState() == Lifecycle.State.DESTROYED) {
-      // A destroyed owner has already passed onDestroy, so it would never cancel the task.
-      // Refuse rather than run unobserved with no way to stop.
-      logger.warning("Not extracting: the lifecycle owner is already destroyed.");
-      ThreadTask.executeOnMainThread(
-          () -> listener.onFailure("The screen is gone; extraction was not started."));
-      return;
+    if (owner != null) {
+      Lifecycle.State currentState = owner.getLifecycle().getCurrentState();
+      if (currentState == Lifecycle.State.DESTROYED) {
+        logger.warning("Not extracting: the lifecycle owner is already destroyed.");
+        ThreadTask.executeOnMainThread(() ->
+          listener.onFailure("The screen is gone; extraction was not started."));
+        return;
+      }
     }
 
-    logger.debug("Starting audio extraction. Input: " + inputFile + ", Output: " + outputFile);
+    logger.debug("Starting audio extraction. Input: " +
+      inputFile + ", Output: " + outputFile);
 
-    // Single flight: a new run cancels whatever is still going, so two runs never share the
-    // output file. Cancelling is asynchronous, so the extraction itself also serialises on
-    // extractionLock.
     ThreadTask<String, Integer> previous = conversionTask;
     if (previous != null) {
-      logger.warning("Cancelling the in-flight extraction before starting a new one.");
+      logger.warning("Cancelling the in-flight extraction " +
+        "before starting a new one.");
       previous.cancel();
     }
 
-    // The background lambda has to exist before the task does, so each run keeps its own
-    // reference to its own task. Polling the conversionTask field instead would poll whichever
-    // run started last, which is what broke cancellation on the second call.
     AtomicReference<ThreadTask<String, Integer>> ownTask = new AtomicReference<>();
-
     ThreadTask<String, Integer> task = new ThreadTask.Builder<String, Integer>()
         .withLifecycle(owner)
         .withBackgroundTask(
@@ -96,8 +69,7 @@ public final class Vid2AudioConverter {
   }
 
   private String performExtraction(AtomicReference<ThreadTask<String, Integer>> ownTask,
-                                   String inputFile,
-                                   String outputFile,
+                                   String inputFile, String outputFile,
                                    ThreadTask.ProgressCallback<Integer> callback) {
     synchronized (extractionLock) {
       MediaExtractor extractor = new MediaExtractor();
@@ -113,14 +85,13 @@ public final class Vid2AudioConverter {
         if (!sourceFile.exists()) {
           throw new RuntimeException("Source file does not exist: " + inputFile);
         }
+        
         if (sourceFile.getCanonicalFile().equals(destFile.getCanonicalFile())) {
-          // Both output paths truncate on open, so the same path in and out would wipe the
-          // video while the extractor is still reading it.
-          throw new RuntimeException("Input and output must be different files: " + inputFile);
+          throw new RuntimeException(
+            "Input and output must be different files: " + inputFile
+          );
         }
 
-        // A run cancelled before it got going must not truncate an output a previous run
-        // already finished writing.
         throwIfCancelled(ownTask);
 
         extractor.setDataSource(inputFile);
@@ -160,7 +131,9 @@ public final class Vid2AudioConverter {
           } else if ("audio/opus".equals(mime) || "audio/vorbis".equals(mime)) {
             muxerFormat = MediaMuxer.OutputFormat.MUXER_OUTPUT_WEBM;
           } else {
-            throw new RuntimeException("Unsupported audio MIME type for extraction: " + mime);
+            throw new RuntimeException(
+              "Unsupported audio MIME type for extraction: " + mime
+            );
           }
 
           muxer = new MediaMuxer(outputFile, muxerFormat);
@@ -169,11 +142,9 @@ public final class Vid2AudioConverter {
           muxer.start();
           logger.debug("Muxing started. Output format: " + muxerFormat);
         }
-
-        // Audio frames are far smaller than the old fixed 4 MB, but a track that reports a
-        // larger max-input-size gets a buffer that fits it: readSampleData's contract for a
-        // buffer that is too small is not documented, so it must not be relied on.
-        int reportedMax = format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE, MIN_BUFFER_BYTES);
+        
+        String keyMaxInputSize = MediaFormat.KEY_MAX_INPUT_SIZE;
+        int reportedMax = format.getInteger(keyMaxInputSize, MIN_BUFFER_BYTES);
         ByteBuffer buffer = ByteBuffer.allocate(Math.max(reportedMax, MIN_BUFFER_BYTES));
         MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
 
@@ -217,8 +188,6 @@ public final class Vid2AudioConverter {
             muxer.writeSampleData(newTrackIndex, buffer, bufferInfo);
           }
 
-          // Progress follows presentation time, not bytes: audio is only a fraction of a video
-          // file, so counting bytes against the whole file stalled near 10 percent.
           int progress = progressAt(extractor.getSampleTime(), durationUs);
           if (progress != lastReportedProgress) {
             callback.onProgress(progress);
@@ -232,8 +201,6 @@ public final class Vid2AudioConverter {
         }
 
         if (muxer != null) {
-          // Inside the try: a muxer that will not stop leaves a broken file, and that has to
-          // be a failure rather than a success.
           muxer.stop();
         }
 
@@ -252,9 +219,6 @@ public final class Vid2AudioConverter {
       } catch (Exception error) {
         throw wrap(error);
       } finally {
-        // Release before deleting: MediaMuxer.release() stops a started muxer itself, so the
-        // file is finalised first and only then is the partial output removed. Each release
-        // stands alone so one failure cannot hide the error that got us here.
         releaseQuietly(extractor);
         releaseQuietly(muxer);
         closeQuietly(fos);
@@ -280,7 +244,6 @@ public final class Vid2AudioConverter {
     }
   }
 
-  /** Progress from playback position, clamped to 0..100. Unknown duration stays at 0. */
   private static int progressAt(long sampleTimeUs, long durationUs) {
     if (durationUs <= 0 || sampleTimeUs < 0) return 0;
     long progress = (sampleTimeUs * 100) / durationUs;
@@ -288,10 +251,6 @@ public final class Vid2AudioConverter {
     return progress >= 100 ? 100 : (int) progress;
   }
 
-  /**
-   * Wraps an error without losing its message: the listener shows {@code getMessage()} to the
-   * user, and a bare {@code new RuntimeException(cause)} would show "java.io.IOException: ...".
-   */
   private static RuntimeException wrap(@NonNull Throwable error) {
     String message = error.getMessage();
     if (error instanceof RuntimeException && message != null && !message.isEmpty()) {

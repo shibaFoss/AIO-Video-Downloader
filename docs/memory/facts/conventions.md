@@ -1,4 +1,4 @@
-Verified: 2026-12-01 — read from the 54 Java files currently in the tree.
+Verified: 2026-12-01, corrected 2026-12-02 — read from the 54 Java files in the tree.
 If this contradicts the code, the code wins. Fix this file.
 
 # Conventions
@@ -8,9 +8,13 @@ sibling rule is not yet followed here it is called out as a gap, not stated as a
 
 ## Indentation: mixed — follow the file
 
-**The tree is not uniform as of 2026-12-01: 33 of 54 files are tab-indented, 21 use
-2-space indentation.** `coreUtils/base/`, `coreUtils/library/views/` and
-`userInterfaces/` are tab-led; much of `coreUtils/library/process/` is space-led.
+**The tree is not uniform as of 2026-12-02: 34 of 54 files are tab-indented, 20 use
+2-space indentation.** Measured by classifying each file on its **first indented line** —
+that rule is what these two numbers mean, and a different rule yields a different split.
+
+`coreUtils/base/` and `userInterfaces/` are tab-led; `coreUtils/library/views/` is mostly
+tab-led (2 exceptions as of 2026-12-02); much of `coreUtils/library/process/` is space-led
+(11 of its 20 files), as are all four `library/networks/` files.
 
 So the rule is: **match the file you are in.** For a new file, look at its siblings first.
 Kotlin DSL Gradle files use tabs.
@@ -21,10 +25,21 @@ Kotlin DSL Gradle files use tabs.
 private static final LoggerUtils logger = LoggerUtils.from(MyClass.class);
 ```
 
-`coreUtils.library.process.LoggerUtils`. Instance classes use `LoggerUtils.from(getClass())`
-(5 occurrences as of 2026-12-01). API: `error`, `warning`, `info`, `debug`, `verbose` — each
-with `(String)`, `(Throwable)` and `(String, Throwable)` overloads, plus
+`coreUtils.library.process.LoggerUtils`, obtained via `LoggerUtils.from(SomeClass.class)`
+(18 occurrences as of 2026-12-02) or `LoggerUtils.from(getClass())` (4), plus the static
 `LoggerUtils.toString(Throwable)`.
+
+**The overloads are not uniform — that is the trap in this API:**
+
+| Level | Overloads |
+|---|---|
+| `error` | `(String)`, `(Throwable)`, `(String, Throwable)` |
+| `warning` | `(String)`, `(String, Throwable)` — **no `(Throwable)`** |
+| `debug`, `info`, `verbose` | `(String)`, `(Throwable)`, and **`(String, String)`** — the two-String form is `(methodName, message)` and concatenates them |
+
+So `logger.error("m", error)` compiles and **`logger.debug("m", error)` does not**: there is
+no `(String, Throwable)` on `debug`/`info`/`verbose`. To log a throwable at debug level, pass
+`error.toString()` as the message, or use `warning`/`error`, which do take a `Throwable`.
 
 **Never call `System.out.print` or `android.util.Log.*` directly.** There are **zero**
 occurrences in the tree; `LoggerUtils` wraps `Log` and feeds `CrashLogWriter`.
@@ -64,11 +79,13 @@ extension points; 12 files declare a `public interface`.
 
 ## Javadoc: none in the tree
 
-**0 of 54 files contain a `/**` block** as of 2026-12-01. The class-level Javadoc that
-existed in earlier ports (`LoggerUtils` among them) was stripped by the cleanup commits.
+**0 of 54 files contain a `/**` block** as of 2026-12-02. The class-level Javadoc that
+existed in earlier ports (`LoggerUtils` among them) was stripped by the cleanup commits —
+and the Javadoc plus explanatory comments added to `MP4FileUtility` and `Vid2AudioConverter`
+during the 2026-12-02 media audit were stripped again in the commits that followed.
 
-There is therefore **no Javadoc style to match here** — do not add header Javadoc just
-because the sibling has it. No `TODO` or `FIXME` markers exist anywhere either.
+There is therefore **no Javadoc style to match here**: do not add header Javadoc or inline
+comments unless the user asks for them. No `TODO` or `FIXME` markers exist anywhere either.
 
 ## Packages and the `R` class
 

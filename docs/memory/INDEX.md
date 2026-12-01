@@ -18,6 +18,11 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — media class audits + fixes** (`log/2026-12-02-media-class-audits.md`)
+  — `MP4FileUtility` and `Vid2AudioConverter` audited (neither leaks memory; both have **zero
+  callers**) and fixed: non-destructive MP4 swap with validation before it, moov-before-mdat
+  box walk, time-based audio progress, single-flight cancellation with a per-run task
+  reference. `LoggerUtils`' real overload table corrected in `conventions.md`.
 - **2026-12-01 — views audit + memory refresh** (`log/2026-12-01-views-audit-and-memory-refresh.md`)
   — 35 findings over the 7 files in `coreUtils/library/views/`, 5 of them needing a decision;
   and the memory rewritten after the library cleanup turned the build green —
@@ -47,13 +52,20 @@ Each is an observation read from disk, not a conclusion. Resolve by running some
 7. **`BaseApplication` is a stub that would return `null`.** `INSTANCE` is never assigned and
    `isDebugBuild()` hardcodes `false`, ignoring `BuildConfig.IS_DEBUG_MODE_ON`; there is no
    `onCreate()`. *Evidence: the file body.*
-8. **Indentation is split: 33 files tab-led, 21 space-led.** `conventions.md` says match the
-   file, but no canonical choice has been made, so new files will drift either way.
-   *Evidence: per-file count of leading-tab vs leading-space lines.*
+8. **Indentation is split: 34 files tab-led, 20 space-led as of 2026-12-02**, classified by
+   each file's first indented line — that rule is what the two numbers mean. `conventions.md`
+   says match the file, but no canonical choice has been made, so new files will drift either
+   way. *Evidence: per-file count of the first indented line.*
 9. **The `views/` audit report was never written to disk** — only its conclusions in the
    session. Four findings were re-verified still present (mislabelled logger tag, slide
    style used by `enableFadeInAnimation`, unused `anchorLocation[0]`, `normalizeTallSymbols`
    never applying its result); five need a user decision. *Evidence: re-grep this session.*
+10. **`ThreadTask` catches `Exception`, not `Throwable`.** A background task that dies with an
+    `Error` (an OOM, say) never delivers `onFailure`, and its callbacks — hence the
+    `ConversionListener` holding an Activity — stay referenced until `onDestroy` fires
+    `cancel()`, or forever if the owner was `null`. Found while auditing `Vid2AudioConverter`;
+    the fix belongs in `process/ThreadTask.java`, which no audit has covered yet.
+    *Evidence: the `catch` clause of the task runnable in `ThreadTask.start()`.*
 
 Carry these forward until they are resolved; delete a number when it is closed, and add
 the resolution to the `facts/` file it belongs to.

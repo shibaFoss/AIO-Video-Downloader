@@ -47,8 +47,11 @@ of that import is the single fastest way to break the build.
 private static final LoggerUtils logger = LoggerUtils.from(MyClass.class);
 ```
 
-`coreUtils.library.process.LoggerUtils` — `error`, `warning`, `info`, `debug`, `verbose`,
-each with `(String)`, `(Throwable)` and `(String, Throwable)` overloads.
+`coreUtils.library.process.LoggerUtils` — `error`, `warning`, `info`, `debug`, `verbose`.
+**Their overloads are not uniform**: only `error` and `warning` accept
+`(String, Throwable)`, `warning` has no `(Throwable)`, and `debug`/`info`/`verbose` take a
+`(String, String)` `(methodName, message)` pair instead. `logger.debug("m", error)` therefore
+**does not compile** — the full table is in `docs/memory/facts/conventions.md`.
 
 **Never** call `System.out.print` or `android.util.Log.*` directly. Zero occurrences exist
 in the tree and that is the rule.
@@ -92,8 +95,9 @@ are the norm — match the surrounding file.
   no `style.card`, `style.button.*` or `style.text.*`.
 - Read `docs/works/styleguide.md` before writing a layout. Sections marked *NOT APPLICABLE
   YET* describe styles this repo does not have — do not invent them to satisfy the guide.
-- **Indentation is mixed**: 33 of 54 Java files are tab-led, 21 are 2-space. Match the file
-  you are in.
+- **Indentation is mixed** — match the file you are in. The current tab/space split, and the
+  rule used to count it, live in `docs/memory/facts/conventions.md`; do not restate numbers
+  here, they drift.
 
 ## Build
 

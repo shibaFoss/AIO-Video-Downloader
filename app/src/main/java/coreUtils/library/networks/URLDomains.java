@@ -1,49 +1,7 @@
 package coreUtils.library.networks;
 
-import android.webkit.URLUtil;
-
-/**
- * Utility class providing a comprehensive list of top-level domains (TLDs)
- * and country-code TLDs (ccTLDs) for URL validation, domain extraction,
- * and URL parsing operations.
- *
- * <p><strong>Domain categories:</strong>
- * <ul>
- * <li>Generic TLDs: .com, .net, .org, .io, .co, .biz, .info, .mobi, .name, .pro, etc.</li>
- * <li>Sponsored TLDs: .aero, .asia, .cat, .coop, .jobs, .museum, .post</li>
- * <li>Country-code TLDs: .in, .us, .uk, .de, .fr, .jp, .cn, .au, .br, etc.</li>
- * <li>Second-level domains: .co.uk, .com.au, .gov.in, .co.in, etc.</li>
- * <li>Restricted TLDs: .edu, .gov, .mil</li>
- * </ul>
- *
- * <p>This class is used by URL normalization and extraction utilities to
- * identify valid domain structures and handle country-specific domain patterns.
- *
- * @see URLUtil
- * @see NetworkUtils#normalizeUrl(String)
- * @see NetworkUtils#extractUniqueDomains(String[])
- */
 public final class URLDomains {
 
-  /**
-   * A comprehensive list of top-level domains (TLDs) and country-code TLDs (ccTLDs)
-   * used for URL validation, domain extraction, and parsing operations.
-   *
-   * <p><strong>Categories included:</strong>
-   * <ul>
-   * <li>Generic TLDs: .com, .net, .org, .io, .co, .biz, .info, .mobi, etc.</li>
-   * <li>Sponsored TLDs: .aero, .asia, .cat, .coop, .jobs, .museum, .post</li>
-   * <li>Country-code TLDs: .in, .us, .uk, .de, .fr, .jp, .cn, .au, .br, etc.</li>
-   * <li>Second-level domains: .co.uk, .com.au, .gov.in, .co.in, etc.</li>
-   * <li>Restricted TLDs: .edu, .gov, .mil</li>
-   * </ul>
-   *
-   * <p>This list is used by URL normalization and domain extraction utilities to
-   * identify valid domain structures and handle country-specific domain patterns.
-   *
-   * @see URLUtil
-   * @see URLUtility#normalizeUrl(String)
-   */
   public static final String[] TOP_LEVEL_DOMAINS = {
       ".com", ".net", ".org", ".io", ".co", ".biz", ".info", ".mobi", ".name", ".pro",
       ".tel", ".travel", ".xxx", ".aero", ".asia", ".cat", ".coop", ".jobs", ".museum",

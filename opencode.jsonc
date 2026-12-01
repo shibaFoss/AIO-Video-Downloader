@@ -1,0 +1,5 @@
+{
+	"$schema": "https://opencode.ai/config.json",
+
+	"instructions": ["docs/memory/INDEX.md"]
+}

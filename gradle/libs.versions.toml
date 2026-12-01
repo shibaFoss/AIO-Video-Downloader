@@ -95,7 +95,6 @@ expandable-selection-view = { module = "com.github.ashrafDoubleO7:ExpandableSele
 # ----------------------------------------------------------------------------
 leak-canary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leak-canary" }
 
-
 [plugins]
 # ----------------------------------------------------------------------------
 # Plugins

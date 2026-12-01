@@ -22,7 +22,7 @@ app/src/main/java/
 │           └── listeners/       EditTextListener, SeekBarListener
 ```
 
-**51 Java files, 0 Kotlin files** as of 2026-12-01. The one `.kt` stub that briefly existed
+**55 Java files, 0 Kotlin files** as of 2026-12-01. The one `.kt` stub that briefly existed
 (`coreUtils/library/MP4FileUtility.kt`) was replaced by `coreUtils/library/media/MP4FileUtility.java`.
 
 The sibling project's other three top-level packages — `dataRepo`, `sysModules`,
@@ -37,10 +37,10 @@ providers.
 
 | Directory | State |
 |---|---|
-| `res/layout/` | **One file**: `activity_about_us.xml`. It has no Activity class and no manifest entry. |
+| `res/layout/` | **2 files** as of 2026-12-01: `activity_about_us.xml`, `dialog_stylized_window.xml`. Neither has an Activity class nor a manifest entry. |
 | `res/values/` | `app_colors`, `app_attrs`, `app_strings`, `app_strings_v1`, `app_dimens`, `app_stylesheets`, `app_texts_sizes`, `app_themes` |
 | `res/values-night/` | `app_colors` only |
-| `res/drawable*` | 30 files across base + `-night` + 5 density buckets |
+| `res/drawable*` | **59 files** across base + `-night` + 5 density buckets |
 | `res/anim/` | 18 transition animations |
 | `res/raw/` | 14 Lottie `.lottie` files, 2 sounds, `moviebox_local_server.html` |
 | `res/font/`, `res/mipmap*/`, `res/xml/` | populated |
@@ -57,6 +57,16 @@ providers.
   `style_text_button*`, `style_app_ui_textview`. **There is no `style.card`, `style.button.*`
   or `style.text.*`** — the sibling's styleguide §8 does not apply here yet.
 - `app_themes.xml` defines only `style.application` and `style.application.transparent`.
+- **`default_radius` lives in `app_stylesheets.xml`, not `app_dimens.xml`** — it is
+  `@dimen/_10`. Easy to miss: it is a `<dimen>` inside a file named for styles, and
+  `app_dimens.xml` does not contain it.
+- **`ic_rd_*` is the rounded-rectangle drawable family.** One file per colour, named
+  `ic_rd_<color>` with the `color_` prefix stripped (`color_primary` → `ic_rd_primary.xml`).
+  Every file is the same shape — rectangle, `@dimen/default_radius` corners, one solid
+  `@color/…`. A `_v2` suffix means it is the pressed-state partner of the base file
+  (`ic_rd_secondary_v2` = `color_secondary_variant`, driven by `bg_button_secondary.xml`).
+  19 exist as of 2026-12-01. Because they reference `@color/…`, they follow the day/night
+  palette automatically — **no `drawable-night/` copies are needed.**
 
 ## Manifest
 

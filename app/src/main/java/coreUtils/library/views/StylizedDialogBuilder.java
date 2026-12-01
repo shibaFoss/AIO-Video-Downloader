@@ -12,7 +12,6 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.DimenRes;
@@ -21,6 +20,8 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.appcompat.widget.AppCompatTextView;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.content.ContextCompat;
 
 import com.tubeaio.R;
@@ -40,7 +41,7 @@ public class StylizedDialogBuilder {
 	
 	private AlertDialog alertDialog;
 	private View dialogRootView;
-	private WeakReference<LinearLayout> weakMainContentRef;
+	private WeakReference<LinearLayoutCompat> weakMainContentRef;
 	private WeakReference<View> weakCustomChildViewRef;
 	
 	private int dialogMarginPx = -1;
@@ -56,7 +57,7 @@ public class StylizedDialogBuilder {
 		
 		ViewGroup root = activity.findViewById(android.R.id.content);
 		dialogRootView = from(activity).inflate(R.layout.dialog_stylized_window, root, false);
-		LinearLayout mainContent = dialogRootView.findViewById(R.id.mainContent);
+		LinearLayoutCompat mainContent = dialogRootView.findViewById(R.id.mainContent);
 		this.weakMainContentRef = new WeakReference<>(mainContent);
 		
 		int styledResId = R.style.style_dialog_window;
@@ -186,7 +187,7 @@ public class StylizedDialogBuilder {
 	@NonNull
 	public StylizedDialogBuilder setPositiveButtonText(@NonNull String text) {
 		if (dialogRootView != null) {
-			MaterialButton btnRight = dialogRootView.findViewById(R.id.btnDialogRight);
+			AppCompatTextView btnRight = dialogRootView.findViewById(R.id.btnDialogRightText);
 			if (btnRight != null) {
 				btnRight.setText(StringHelper.text(btnRight, text));
 			}
@@ -206,9 +207,9 @@ public class StylizedDialogBuilder {
 	@NonNull
 	public StylizedDialogBuilder setPositiveButtonIcon(@Nullable Drawable iconDrawable) {
 		if (dialogRootView != null) {
-			MaterialButton btnRight = dialogRootView.findViewById(R.id.btnDialogRight);
+			AppCompatTextView btnRight = dialogRootView.findViewById(R.id.btnDialogRightText);
 			if (btnRight != null) {
-				btnRight.setIcon(iconDrawable);
+				ViewsUtility.setLeftSideDrawable(btnRight, iconDrawable);
 			}
 		}
 		return this;
@@ -256,7 +257,7 @@ public class StylizedDialogBuilder {
 	@NonNull
 	public StylizedDialogBuilder setNegativeButtonText(@NonNull String text) {
 		if (dialogRootView != null) {
-			MaterialButton btnLeft = dialogRootView.findViewById(R.id.btnDialogLeft);
+			AppCompatTextView btnLeft = dialogRootView.findViewById(R.id.btnDialogLeftText);
 			if (btnLeft != null) {
 				btnLeft.setText(StringHelper.text(btnLeft, text));
 			}
@@ -276,9 +277,9 @@ public class StylizedDialogBuilder {
 	@NonNull
 	public StylizedDialogBuilder setNegativeButtonIcon(@Nullable Drawable iconDrawable) {
 		if (dialogRootView != null) {
-			MaterialButton btnLeft = dialogRootView.findViewById(R.id.btnDialogLeft);
+			AppCompatTextView btnLeft = dialogRootView.findViewById(R.id.btnDialogLeftText);
 			if (btnLeft != null) {
-				btnLeft.setIcon(iconDrawable);
+				ViewsUtility.setLeftSideDrawable(btnLeft, iconDrawable);
 			}
 		}
 		return this;
@@ -380,7 +381,8 @@ public class StylizedDialogBuilder {
 	@NonNull
 	public StylizedDialogBuilder setCustomContentView(@LayoutRes int childLayoutResId) {
 		BaseActivity<?> activity = weakActivityRef.get();
-		LinearLayout container = weakMainContentRef != null ? weakMainContentRef.get() : null;
+		LinearLayoutCompat container = weakMainContentRef != null
+			? weakMainContentRef.get() : null;
 		
 		if (activity != null && container != null) {
 			container.removeAllViews();
@@ -392,7 +394,8 @@ public class StylizedDialogBuilder {
 	
 	@NonNull
 	public StylizedDialogBuilder setCustomContentView(@NonNull View childView) {
-		LinearLayout container = weakMainContentRef != null ? weakMainContentRef.get() : null;
+		LinearLayoutCompat container = weakMainContentRef != null
+			? weakMainContentRef.get() : null;
 		if (container != null) {
 			container.removeAllViews();
 			container.addView(childView);

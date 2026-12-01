@@ -92,6 +92,7 @@
 				tools:ignore="TouchTargetSizeCheck,DuplicateSpeakableTextCheck">
 				
 				<androidx.appcompat.widget.AppCompatTextView
+					android:id="@+id/btnDialogLeftText"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:layout_centerInParent="true"
@@ -120,6 +121,7 @@
 				tools:ignore="TouchTargetSizeCheck,DuplicateSpeakableTextCheck">
 				
 				<androidx.appcompat.widget.AppCompatTextView
+					android:id="@+id/btnDialogRightText"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:layout_centerInParent="true"

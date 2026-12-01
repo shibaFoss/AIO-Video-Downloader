@@ -62,11 +62,14 @@ Verified here: `app_dimens.xml` holds **5,001** entries named `_0` … `_5000`, 
 ## 3. Cards, Containers & Corner Radii
 
 > **NOT APPLICABLE YET.** `style.card`, `style.input`, `style.button.filled`,
-> `style.button.outlined`, `@dimen/default_radius`, `@color/style_color_card`,
-> `@color/style_color_card_stroke`, `@color/style_color_input_background` and
-> `@color/bg_edittext_stroke` **do not exist in this repo**, and `MaterialCardView` /
-> `TextInputLayout` / `MaterialButton` are not available (Material Components is not a
-> dependency).
+> `style.button.outlined`, `@color/style_color_card`, `@color/style_color_card_stroke`,
+> `@color/style_color_input_background` and `@color/bg_edittext_stroke`
+> **do not exist in this repo**, and `MaterialCardView` / `TextInputLayout` /
+> `MaterialButton` are not available (Material Components is not a dependency).
+>
+> `@dimen/default_radius` **does** exist — it lives in `app_stylesheets.xml`
+> (`@dimen/_10`), not in `app_dimens.xml`, which is where the rest of the dimension ramp
+> lives. It is already used by every `ic_rd_*` drawable.
 >
 > The attribute lists below are what those styles *would* contain once the sheet is ported:
 

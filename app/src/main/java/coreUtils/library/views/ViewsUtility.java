@@ -31,6 +31,7 @@ import android.widget.AdapterView;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.IdRes;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -922,7 +923,7 @@ public class ViewsUtility {
 	}
 	
 	public static void setLeftSideDrawable(@NotNull TextView textView,
-	                                       int drawableResId) {
+	                                       @DrawableRes int drawableResId) {
 		Context textViewContext = textView.getContext();
 		Drawable drawable = ContextCompat.getDrawable(textViewContext, drawableResId);
 		
@@ -935,8 +936,20 @@ public class ViewsUtility {
 		textView.setCompoundDrawables(drawable, null, null, null);
 	}
 	
+	public static void setLeftSideDrawable(@NotNull TextView textView,
+	                                       Drawable drawable) {
+		Context textViewContext = textView.getContext();
+		if (drawable != null) {
+			int intrinsicWidth = drawable.getIntrinsicWidth();
+			int intrinsicHeight = drawable.getIntrinsicHeight();
+			drawable.setBounds(0, 0, intrinsicWidth, intrinsicHeight);
+		}
+		
+		textView.setCompoundDrawables(drawable, null, null, null);
+	}
+	
 	public static void setRightSideDrawable(@NotNull TextView textView,
-	                                        int drawableResId,
+	                                        @DrawableRes int drawableResId,
 	                                        boolean keepExistingDrawables) {
 		Context context = textView.getContext();
 		Drawable newDrawable = ContextCompat.getDrawable(context, drawableResId);
@@ -957,6 +970,29 @@ public class ViewsUtility {
 			textView.setCompoundDrawables(left, top, newDrawable, bottom);
 		} else {
 			textView.setCompoundDrawables(null, null, newDrawable, null);
+		}
+	}
+	
+	public static void setRightSideDrawable(@NotNull TextView textView,
+	                                        Drawable drawable,
+	                                        boolean keepExistingDrawables) {
+		Context context = textView.getContext();
+		if (drawable != null) {
+			int intrinsicWidth = drawable.getIntrinsicWidth();
+			int intrinsicHeight = drawable.getIntrinsicHeight();
+			drawable.setBounds(0, 0, intrinsicWidth, intrinsicHeight);
+		}
+		
+		if (keepExistingDrawables) {
+			Drawable[] drawables = textView.getCompoundDrawables();
+			
+			Drawable left = drawables[0];
+			Drawable top = drawables[1];
+			Drawable bottom = drawables[3];
+			
+			textView.setCompoundDrawables(left, top, drawable, bottom);
+		} else {
+			textView.setCompoundDrawables(null, null, drawable, null);
 		}
 	}
 	

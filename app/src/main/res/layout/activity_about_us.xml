@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_activity_gradient"
+	android:fitsSystemWindows="true"
+	android:orientation="vertical"
+	android:paddingHorizontal="@dimen/_5"
+	tools:ignore="all,VisualLintSystemUi">
+	
+	<androidx.appcompat.widget.LinearLayoutCompat
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:layout_above="@id/socialIcons"
+		android:layout_alignParentTop="true"
+		android:orientation="vertical">
+		
+		<androidx.appcompat.widget.LinearLayoutCompat
+			android:id="@+id/actionBar"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			app:divider="@color/color_text_hint"
+			app:showDividers="end">
+			
+			<RelativeLayout
+				android:layout_width="match_parent"
+				android:layout_height="@dimen/actionbar_height_size"
+				android:layout_alignParentTop="true"
+				tools:ignore="VisualLintBounds">
+				
+				<androidx.appcompat.widget.AppCompatImageView
+					android:id="@+id/btnBack"
+					android:layout_width="@dimen/_50"
+					android:layout_height="match_parent"
+					android:layout_alignParentStart="true"
+					android:layout_margin="@dimen/_5"
+					android:background="@drawable/bg_button_negative"
+					android:clickable="true"
+					android:focusable="true"
+					android:padding="@dimen/_5"
+					android:src="@drawable/ic_actionbar_back"
+					android:tint="@color/color_secondary"
+					tools:ignore="TouchTargetSizeCheck,ImageContrastCheck,SpeakableTextPresentCheck" />
+				
+				<androidx.appcompat.widget.AppCompatTextView
+					android:layout_width="match_parent"
+					android:layout_height="match_parent"
+					android:layout_toStartOf="@id/btnOpenSite"
+					android:layout_toEndOf="@id/btnBack"
+					android:ellipsize="end"
+					android:gravity="center_vertical"
+					android:maxLines="1"
+					android:text="@string/about_us"
+					android:textColor="@color/color_text_primary"
+					android:textFontWeight="@integer/bold_font_weight"
+					android:textSize="@dimen/title_text_size"
+					tools:ignore="TextSizeCheck,VisualLintSystemUi" />
+				
+				<androidx.appcompat.widget.AppCompatImageView
+					android:id="@+id/btnOpenSite"
+					android:layout_width="@dimen/_50"
+					android:layout_height="match_parent"
+					android:layout_alignParentEnd="true"
+					android:layout_margin="@dimen/_5"
+					android:background="@drawable/bg_button_negative"
+					android:clickable="true"
+					android:focusable="true"
+					android:padding="@dimen/_5"
+					android:src="@drawable/ic_actionbar_web"
+					android:tint="@color/color_secondary"
+					tools:ignore="TouchTargetSizeCheck,ImageContrastCheck,SpeakableTextPresentCheck" />
+			
+			</RelativeLayout>
+		</androidx.appcompat.widget.LinearLayoutCompat>
+		
+		<androidx.appcompat.widget.LinearLayoutCompat
+			android:id="@+id/appVersion"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="@dimen/_70"
+			android:orientation="vertical">
+			
+			<androidx.appcompat.widget.AppCompatImageView
+				android:layout_width="@dimen/_120"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_horizontal"
+				android:adjustViewBounds="true"
+				android:src="@drawable/img_app_logo"
+				tools:ignore="ImageContrastCheck" />
+			
+			<androidx.appcompat.widget.AppCompatTextView
+				android:id="@+id/tvVersion"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_horizontal"
+				android:paddingHorizontal="@dimen/_10"
+				android:paddingVertical="@dimen/_2"
+				android:textColor="@color/color_text_primary"
+				android:textFontWeight="@integer/medium_font_weight"
+				android:textSize="@dimen/normal_text_size_v2"
+				tools:ignore="SpUsage,TextSizeCheck,VisualLintSystemUi"
+				tools:text="2026.06.10" />
+			
+			<androidx.appcompat.widget.AppCompatTextView
+				android:id="@+id/tvTagline"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_horizontal"
+				android:layout_marginTop="@dimen/_10"
+				android:gravity="center"
+				android:paddingHorizontal="@dimen/_40"
+				android:paddingVertical="@dimen/_2"
+				android:text="@string/app_tagline"
+				android:textColor="@color/color_text_primary"
+				android:textFontWeight="@integer/regular_font_weight"
+				android:textSize="@dimen/normal_text_size"
+				tools:ignore="SpUsage,TextSizeCheck,VisualLintSystemUi" />
+		
+		</androidx.appcompat.widget.LinearLayoutCompat>
+	</androidx.appcompat.widget.LinearLayoutCompat>
+	
+	<androidx.appcompat.widget.LinearLayoutCompat
+		android:id="@+id/socialIcons"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_above="@id/userAgreement"
+		android:layout_marginBottom="@dimen/_15"
+		android:gravity="center"
+		android:orientation="horizontal">
+		
+		<androidx.appcompat.widget.AppCompatImageView
+			android:id="@+id/btnWebsite"
+			android:layout_width="@dimen/_45"
+			android:layout_height="@dimen/_45"
+			android:layout_margin="@dimen/_5"
+			android:adjustViewBounds="true"
+			android:clickable="true"
+			android:focusable="true"
+			android:padding="@dimen/_5"
+			android:src="@drawable/ic_website"
+			android:tint="@color/color_text_secondary"
+			tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck,ImageContrastCheck" />
+		
+		<androidx.appcompat.widget.AppCompatImageView
+			android:id="@+id/btnTwitter"
+			android:layout_width="@dimen/_45"
+			android:layout_height="@dimen/_45"
+			android:layout_margin="@dimen/_5"
+			android:adjustViewBounds="true"
+			android:clickable="true"
+			android:focusable="true"
+			android:padding="@dimen/_5"
+			android:src="@drawable/ic_twitter"
+			android:tint="@color/color_text_secondary"
+			tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck,ImageContrastCheck" />
+		
+		<androidx.appcompat.widget.AppCompatImageView
+			android:id="@+id/btnGithub"
+			android:layout_width="@dimen/_45"
+			android:layout_height="@dimen/_45"
+			android:layout_margin="@dimen/_5"
+			android:adjustViewBounds="true"
+			android:clickable="true"
+			android:focusable="true"
+			android:padding="@dimen/_5"
+			android:src="@drawable/ic_github"
+			android:tint="@color/color_text_secondary"
+			tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck,ImageContrastCheck" />
+	
+	</androidx.appcompat.widget.LinearLayoutCompat>
+	
+	<androidx.appcompat.widget.LinearLayoutCompat
+		android:id="@+id/userAgreement"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_alignParentBottom="true"
+		android:layout_gravity="center"
+		android:layout_marginStart="@dimen/_40"
+		android:layout_marginEnd="@dimen/_40"
+		android:layout_marginBottom="@dimen/_10"
+		android:orientation="vertical">
+		
+		<androidx.appcompat.widget.AppCompatTextView
+			android:id="@+id/tvUserAgreement"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center"
+			android:ellipsize="end"
+			android:gravity="center"
+			android:maxLines="2"
+			android:textColor="@color/color_text_primary"
+			android:textFontWeight="@integer/regular_font_weight"
+			android:textSize="@dimen/normal_text_size"
+			tools:ignore="SpUsage,TextSizeCheck,VisualLintSystemUi"
+			tools:text="By continuing, you agree to our User Agreement\nand Privacy Policy." />
+	
+	</androidx.appcompat.widget.LinearLayoutCompat>
+</RelativeLayout>

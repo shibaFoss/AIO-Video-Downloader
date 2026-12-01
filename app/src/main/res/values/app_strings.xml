@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">TubeAIO-NextGen</string>
+    <string name="about_us">About Us</string>
+    <string name="app_tagline">The all-in-one platform to download, watch,\nand share videos.</string>
 </resources>

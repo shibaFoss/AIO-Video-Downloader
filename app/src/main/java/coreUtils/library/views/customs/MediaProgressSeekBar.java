@@ -15,22 +15,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 
-/**
- * The bar that shows where the media is, and lets the viewer choose a place.
- *
- * <p>It draws on the GPU. The thumb was once given a blur with
- * {@code setShadowLayer}, which needs a software layer to have any effect on a
- * shape, and a software layer means the whole bar is drawn on the CPU — four times
- * a second while the media plays, sixty times a second while it is dragged. The
- * depth is a ring and a halo drawn as circles instead, which costs nothing and
- * survives hardware acceleration.
- *
- * <p>It is also used as an indicator by the scrub HUD. {@link #setInteractive(boolean)}
- * says whether it listens to the finger; an indicator that eats the drag that is
- * showing it would be worse than no indicator.
- */
 public class MediaProgressSeekBar extends View {
 
   private static final float PRESSED_THUMB_SCALE = 1.35f;
@@ -116,8 +102,6 @@ public class MediaProgressSeekBar extends View {
   @Override
   protected void onMeasure(int widthMeasureSpec,
                            int heightMeasureSpec) {
-    // No floor: the bar lives in a 35 dp row and a bar that is taller than its row
-    // puts its own touch area outside the layout it was given. Wrap to the thumb.
     int desiredHeight = (int) Math.ceil(thumbRadius * 2f + dp(8));
     int width = MeasureSpec.getSize(widthMeasureSpec);
     int height = resolveSize(desiredHeight, heightMeasureSpec);
@@ -159,8 +143,6 @@ public class MediaProgressSeekBar extends View {
     float thumbX = startX + ((endX - startX) * progress);
     float drawnRadius = thumbRadius;
     if (isDragging) {
-      // The finger is on the bar, so the thumb says so: a ring and a halo, both
-      // circles, both free on the GPU.
       drawnRadius = thumbRadius * PRESSED_THUMB_SCALE;
       thumbPaint.setColor(0x33000000);
       canvas.drawCircle(thumbX, centerY, drawnRadius * 1.5f, thumbPaint);
@@ -169,9 +151,6 @@ public class MediaProgressSeekBar extends View {
     canvas.drawCircle(thumbX, centerY, drawnRadius, thumbPaint);
   }
 
-  /**
-   * Whether the bar listens to the finger. An indicator does not.
-   */
   public void setInteractive(boolean value) {
     interactive = value;
     if (!value) isDragging = false;
@@ -190,14 +169,9 @@ public class MediaProgressSeekBar extends View {
       case MotionEvent.ACTION_DOWN: {
         float dx = Math.abs(event.getX() - thumbX);
         if (dx <= thumbRadius * 2f) {
-          // The finger is on the thumb, so the bar follows the finger exactly.
           isDragging = true;
           dragOffsetX = event.getX() - thumbX;
         } else {
-          // The finger is on the track, so the bar jumps to it and then follows
-          // the finger from there. Without the drag being started here the jump
-          // happens and the drag does not, and the bar sits still under a finger
-          // that is plainly moving.
           isDragging = true;
           dragOffsetX = 0f;
           updateProgressFromTouch(event.getX());

@@ -7,4 +7,5 @@
 	<string name="unknown">Unknown</string>
 	<string name="error_opening_site">Error Opening Website</string>
 	<string name="text_agreement_html"><![CDATA[By continuing, you agree to our <a href="https://terms.tubeaio.com">User Agreement</a><br/>and <a href="https://privacy.tubeaio.com">Privacy Policy</a>.]]></string>
+	<string name="okay_close_it">Okay, Close It</string>
 </resources>

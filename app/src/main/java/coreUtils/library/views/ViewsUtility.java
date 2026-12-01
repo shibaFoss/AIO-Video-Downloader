@@ -559,12 +559,10 @@ public class ViewsUtility {
 		return null;
 	}
 	
-	public static boolean loadApkIcon(
-		@NotNull File apkFile,
-		@Nullable ImageView imageViewHolder,
-		@Nullable Drawable defaultThumbDrawable,
-		@Nullable Consumer<Bitmap> onApkIconFound
-	) {
+	public static boolean loadApkIcon(@NotNull File apkFile,
+	                                  @Nullable ImageView imageViewHolder,
+	                                  @Nullable Drawable defaultThumbDrawable,
+	                                  @Nullable Consumer<Bitmap> onApkIconFound) {
 		final ImageView.ScaleType centerInside =
 			ImageView.ScaleType.CENTER_INSIDE;
 		

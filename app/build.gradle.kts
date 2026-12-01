@@ -145,6 +145,7 @@ dependencies {
 	implementation(libs.objectbox.android)
 	implementation(libs.androidx.core.ktx)
 	implementation(libs.androidx.appcompat)
+	implementation(libs.androidx.cardview)
 	implementation(libs.androidx.biometric)
 	implementation(libs.androidx.documentfile)
 	implementation(libs.androidx.lifecycle.livedata)

@@ -6,19 +6,15 @@
 	<integer name="semi_bold_font_weight">600</integer>
 	<integer name="bold_font_weight">800</integer>
 	
-	<dimen name="smallest_text_size">@dimen/_8</dimen>
-	<dimen name="smaller_text_size">@dimen/_9</dimen>
-	<dimen name="small_text_size_v2">@dimen/_10</dimen>
-	<dimen name="small_text_size">@dimen/_11</dimen>
-	<dimen name="message_text_size">@dimen/_12</dimen>
-	<dimen name="normal_text_size">@dimen/_13</dimen>
-	<dimen name="normal_text_size_v2">@dimen/_14</dimen>
-	<dimen name="popup_menu_text_size">@dimen/_14</dimen>
-	<dimen name="actionbar_text_size">@dimen/_15</dimen>
-	<dimen name="sub_heading_text_size">@dimen/_16</dimen>
-	<dimen name="title_text_size">@dimen/_17</dimen>
-	<dimen name="extra_large_text_size">@dimen/_18</dimen>
-	<dimen name="large_text_size">@dimen/_19</dimen>
-	<dimen name="larger_text_size">@dimen/_20</dimen>
-	<dimen name="largest_text_size">@dimen/_22</dimen>
+	<dimen name="smallest_text_size">10sp</dimen>
+	<dimen name="smaller_text_size">11sp</dimen>
+	<dimen name="small_text_size_x2">12sp</dimen>
+	<dimen name="small_text_size">13sp</dimen>
+	<dimen name="message_text_size">14sp</dimen>
+	<dimen name="normal_text_size_small">15sp</dimen>
+	<dimen name="normal_text_size">16sp</dimen>
+	<dimen name="sub_heading_text_size">17sp</dimen>
+	<dimen name="title_text_size">18sp</dimen>
+	<dimen name="actionbar_text_size">19sp</dimen>
+	<dimen name="extra_large_text_size">20sp</dimen>
 </resources>

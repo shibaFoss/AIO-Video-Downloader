@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:layout_marginHorizontal="@dimen/_15"
+	android:layout_marginVertical="@dimen/_10"
+	app:cardBackgroundColor="@color/color_cardview_bg"
+	app:cardCornerRadius="@dimen/default_radius">
+	
+	<androidx.appcompat.widget.LinearLayoutCompat
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical">
+		
+		<RelativeLayout
+			android:id="@+id/containerTitle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:background="@color/color_cardview_title_bg"
+			android:orientation="horizontal"
+			android:visibility="visible"
+			tools:visibility="visible">
+			
+			<androidx.appcompat.widget.AppCompatTextView
+				android:id="@+id/tvDialogTitle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_centerVertical="true"
+				android:layout_toStartOf="@id/btnCloseDialog"
+				android:gravity="center_vertical|center_horizontal"
+				android:padding="@dimen/_10"
+				android:textColor="@color/color_text_primary"
+				android:textFontWeight="@integer/bold_font_weight"
+				android:textSize="@dimen/normal_text_size"
+				tools:ignore="SpUsage,TextSizeCheck,VisualLintSystemUi"
+				tools:text="Dialog Title Goes Here" />
+			
+			<androidx.appcompat.widget.AppCompatImageView
+				android:id="@+id/btnCloseDialog"
+				android:layout_width="@dimen/_40"
+				android:layout_height="@dimen/_40"
+				android:layout_alignParentEnd="true"
+				android:layout_centerVertical="true"
+				android:layout_gravity="end|top"
+				android:adjustViewBounds="true"
+				android:background="@drawable/bg_button_negative"
+				android:clickable="true"
+				android:importantForAccessibility="no"
+				android:padding="@dimen/_5"
+				android:src="@drawable/ic_cancel"
+				android:tint="@color/color_secondary"
+				android:visibility="gone"
+				tools:ignore="ImageContrastCheck,TouchTargetSizeCheck,UseAppTint"
+				tools:visibility="visible" />
+		</RelativeLayout>
+		
+		<View
+			android:layout_width="match_parent"
+			android:layout_height="0.5dp"
+			android:alpha="0.3"
+			android:background="@color/color_border_gray" />
+		
+		<androidx.appcompat.widget.LinearLayoutCompat
+			android:id="@+id/mainContent"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginHorizontal="@dimen/_10"
+			android:layout_marginTop="@dimen/_10"
+			android:layout_marginEnd="@dimen/_5"
+			android:orientation="vertical" />
+		
+		<androidx.appcompat.widget.LinearLayoutCompat
+			android:id="@+id/buttonContainer"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:layout_marginHorizontal="@dimen/_10"
+			android:layout_marginVertical="@dimen/_10"
+			android:orientation="horizontal">
+			
+			<RelativeLayout
+				android:id="@+id/btnDialogLeft"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_vertical"
+				android:layout_marginHorizontal="@dimen/_5"
+				android:layout_weight="1"
+				android:background="@drawable/bg_button_negative"
+				android:clickable="true"
+				tools:ignore="TouchTargetSizeCheck,DuplicateSpeakableTextCheck">
+				
+				<androidx.appcompat.widget.AppCompatTextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_centerInParent="true"
+					android:layout_margin="@dimen/_7"
+					android:drawableStart="@drawable/ic_cancel"
+					android:drawablePadding="@dimen/_5"
+					android:drawableTint="@color/color_text_primary"
+					android:gravity="center"
+					android:text="@string/cancel"
+					android:textColor="@color/color_text_primary"
+					android:textFontWeight="@integer/medium_font_weight"
+					android:textSize="@dimen/normal_text_size"
+					tools:ignore="UseCompatTextViewDrawableXml,TextSizeCheck" />
+			</RelativeLayout>
+			
+			<RelativeLayout
+				android:id="@+id/btnDialogRight"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_vertical"
+				android:layout_marginHorizontal="@dimen/_5"
+				android:layout_weight="1"
+				android:background="@drawable/bg_button_secondary"
+				android:clickable="true"
+				android:elevation="@dimen/_2"
+				tools:ignore="TouchTargetSizeCheck,DuplicateSpeakableTextCheck">
+				
+				<androidx.appcompat.widget.AppCompatTextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_centerInParent="true"
+					android:layout_margin="@dimen/_7"
+					android:drawableStart="@drawable/ic_okay"
+					android:drawablePadding="@dimen/_5"
+					android:drawableTint="@color/color_on_secondary"
+					android:gravity="center"
+					android:text="@string/okay_close_it"
+					android:textColor="@color/color_on_secondary"
+					android:textFontWeight="@integer/bold_font_weight"
+					android:textSize="@dimen/normal_text_size"
+					tools:ignore="UseCompatTextViewDrawableXml,TextSizeCheck,TextContrastCheck,VisualLintSystemUi" />
+			</RelativeLayout>
+		</androidx.appcompat.widget.LinearLayoutCompat>
+	</androidx.appcompat.widget.LinearLayoutCompat>
+</androidx.cardview.widget.CardView>

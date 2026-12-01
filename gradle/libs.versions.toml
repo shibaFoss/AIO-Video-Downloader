@@ -19,11 +19,13 @@ glide = "5.0.10"
 lottie-anim = "6.7.1"
 expandable-selection-view = "1.0.1"
 leak-canary = "2.14"
+appcompact-cardview = "1.0.0"
 
 [libraries]
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-cardview = { module = "androidx.cardview:cardview", version.ref = "appcompact-cardview" }
 androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version.ref = "appcompact-document-file" }
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "appcompact-biometric" }
 androidx-lifecycle-livedata = { module = "androidx.lifecycle:lifecycle-livedata", version.ref = "appcompact-lifecycle" }

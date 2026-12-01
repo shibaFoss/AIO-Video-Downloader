@@ -99,7 +99,7 @@
 				android:paddingHorizontal="@dimen/_10"
 				android:paddingVertical="@dimen/_2"
 				android:textColor="@color/color_text_primary"
-				android:textFontWeight="@integer/medium_font_weight"
+				android:textFontWeight="@integer/bold_font_weight"
 				android:textSize="@dimen/normal_text_size_v2"
 				tools:ignore="SpUsage,TextSizeCheck,VisualLintSystemUi"
 				tools:text="2026.06.10" />

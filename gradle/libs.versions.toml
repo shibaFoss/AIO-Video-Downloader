@@ -5,65 +5,93 @@
 # used across the entire Android project.
 
 [versions]
-# Gradle Plugin & Android SDK Tooling Versions
+# ----------------------------------------------------------------------------
+# 1. Core Build & Database Versions
+# ----------------------------------------------------------------------------
 agp = "9.5.3"
 objectbox-db = "5.4.2"
 
-# AndroidX & Core Library Versions
+# ----------------------------------------------------------------------------
+# 2. AndroidX & Core Library Versions
+# ----------------------------------------------------------------------------
 coreKtx = "1.19.1"
 appcompat = "1.8.0"
 appcompact-document-file = "1.1.0"
 appcompact-lifecycle = "2.11.1"
 appcompact-biometric = "1.1.0"
 desugarJdkLibs = "2.1.5"
-mp4-iso-parser = "1.1.22"
+
+# ----------------------------------------------------------------------------
+# 3. Media, Parsing & Network Library Versions
+# ----------------------------------------------------------------------------
 ytdlp-wrapper = "0.18.1"
-
-jsoup = "1.24.1"
-glide = "5.0.10"
-autolink = "0.12.0"
-leak-canary = "2.14"
-lottie-anim = "6.7.1"
+mp4-iso-parser = "1.1.22"
 newpipe-extractor = "0.26.5"
+jsoup = "1.24.1"
+autolink = "0.12.0"
 
-# Third-Party Library Versions
+# ----------------------------------------------------------------------------
+# 4. UI & Animation Library Versions
+# ----------------------------------------------------------------------------
+glide = "5.0.10"
+lottie-anim = "6.7.1"
 expandable-selection-view = "1.0.1"
+
+# ----------------------------------------------------------------------------
+# 5. Debugging & Quality Tooling Versions
+# ----------------------------------------------------------------------------
+leak-canary = "2.14"
 
 
 [libraries]
-# Java Language Desugaring Support Library
+# ----------------------------------------------------------------------------
+# 1. Core & Desugaring
+# ----------------------------------------------------------------------------
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 
-# AndroidX Core & Support Libraries
+# ----------------------------------------------------------------------------
+# 2. AndroidX Core & Lifecycle Libraries
+# ----------------------------------------------------------------------------
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version.ref = "appcompact-document-file" }
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "appcompact-biometric" }
-
-# AndroidX Lifecycle Libraries
 androidx-lifecycle-livedata = { module = "androidx.lifecycle:lifecycle-livedata", version.ref = "appcompact-lifecycle" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "appcompact-lifecycle" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "appcompact-lifecycle" }
 
-# Third-Party UI Components
-expandable-selection-view = { module = "com.github.ashrafDoubleO7:ExpandableSelectionView", version.ref = "expandable-selection-view" }
-
+# ----------------------------------------------------------------------------
+# 3. Media, Extraction & Parsing Libraries
+# ----------------------------------------------------------------------------
 ytdlp = { module = "io.github.junkfood02.youtubedl-android:library", version.ref = "ytdlp-wrapper" }
 ffmpeg = { module = "io.github.junkfood02.youtubedl-android:ffmpeg", version.ref = "ytdlp-wrapper" }
 aria2c = { module = "io.github.junkfood02.youtubedl-android:aria2c", version.ref = "ytdlp-wrapper" }
 mp4-iso-parser = { module = "com.googlecode.mp4parser:isoparser", version.ref = "mp4-iso-parser" }
+newpipe-extractor = { module = "com.github.TeamNewPipe:NewPipeExtractor", version.ref = "newpipe-extractor" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+autolink = { module = "org.nibor.autolink:autolink", version.ref = "autolink" }
+
+# ----------------------------------------------------------------------------
+# 4. Database Libraries
+# ----------------------------------------------------------------------------
 objectbox-android = { module = "io.objectbox:objectbox-android", version.ref = "objectbox-db" }
 
-lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie-anim" }
-jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+# ----------------------------------------------------------------------------
+# 5. UI & Animation Libraries
+# ----------------------------------------------------------------------------
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
-newpipe-extractor = { module = "com.github.TeamNewPipe:NewPipeExtractor", version.ref = "newpipe-extractor" }
-autolink = { module = "org.nibor.autolink:autolink", version.ref = "autolink" }
+lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie-anim" }
+expandable-selection-view = { module = "com.github.ashrafDoubleO7:ExpandableSelectionView", version.ref = "expandable-selection-view" }
+
+# ----------------------------------------------------------------------------
+# 6. Debugging & Quality Tooling
+# ----------------------------------------------------------------------------
 leak-canary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leak-canary" }
 
-[plugins]
-# Android Application Plugin
-android-application = { id = "com.android.application", version.ref = "agp" }
 
-# ObjectBox Database Plugin
+[plugins]
+# ----------------------------------------------------------------------------
+# Plugins
+# ----------------------------------------------------------------------------
+android-application = { id = "com.android.application", version.ref = "agp" }
 objectbox = { id = "io.objectbox", version.ref = "objectbox-db" }

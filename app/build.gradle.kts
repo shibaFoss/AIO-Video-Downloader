@@ -167,25 +167,31 @@ tasks.withType<KotlinCompile> {
 // 5. DEPENDENCIES
 // ============================================================================
 dependencies {
+	// Core Desugaring & Debug Tooling
 	coreLibraryDesugaring(libs.desugar.jdk.libs)
 	debugImplementation(libs.leak.canary)
 	
+	// AndroidX Core, Support & Lifecycle Libraries
+	implementation(libs.objectbox.android)
+	implementation(libs.androidx.core.ktx)
 	implementation(libs.androidx.appcompat)
 	implementation(libs.androidx.biometric)
 	implementation(libs.androidx.documentfile)
 	implementation(libs.androidx.lifecycle.livedata)
 	implementation(libs.androidx.lifecycle.process)
 	implementation(libs.androidx.lifecycle.viewmodel)
-	implementation(libs.expandable.selection.view)
-	implementation(libs.androidx.core.ktx)
 	
-	implementation(libs.aria2c)
-	implementation(libs.ffmpeg)
-	implementation(libs.mp4.iso.parser)
+	// Media, Extraction & Parsing Libraries
 	implementation(libs.ytdlp)
-	implementation(libs.glide)
-	implementation(libs.lottie)
+	implementation(libs.ffmpeg)
+	implementation(libs.aria2c)
+	implementation(libs.mp4.iso.parser)
+	implementation(libs.newpipe.extractor)
+	implementation(libs.jsoup)
 	implementation(libs.autolink)
 	
-	
+	// UI & Animation Libraries
+	implementation(libs.glide)
+	implementation(libs.lottie)
+	implementation(libs.expandable.selection.view)
 }

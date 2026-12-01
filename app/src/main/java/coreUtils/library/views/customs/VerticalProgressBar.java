@@ -11,7 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 
 public class VerticalProgressBar extends View {
 	
@@ -36,12 +36,12 @@ public class VerticalProgressBar extends View {
 		super(context, attrs, defStyleAttr);
 		
 		backgroundPaint.setColor(ContextCompat.getColor(context,
-			R.color.style_color_transparent_darkest));
+			R.color.transparent_darker));
 		backgroundPaint.setStyle(Paint.Style.FILL);
 		backgroundPaint.setAntiAlias(true);
 		
 		progressPaint.setColor(ContextCompat.getColor(context,
-			R.color.style_transparent_white));
+			R.color.transparent_white));
 		progressPaint.setStyle(Paint.Style.FILL);
 		progressPaint.setAntiAlias(true);
 	}

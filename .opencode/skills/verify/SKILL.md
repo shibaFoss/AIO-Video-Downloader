@@ -15,33 +15,22 @@ compile check is the **only** automated verification available.
 ```
 
 - Always `--offline`. It is the verified path; running without it has not been tested.
-- Takes about 6 seconds once warm.
+- A couple of seconds warm, about 11 seconds cold.
 
 ## Reading the result
 
-**The build is expected to fail while the port from `00_tubeaio_nextgen` is in progress.**
-A red build is not automatically your fault — and it is not automatically fine either.
+**The build is green as of 2026-12-01 — expect `BUILD SUCCESSFUL`.** A red build is a
+regression: either the change broke something, or the port slipped. What a green run looks
+like, the two non-fatal notices that always appear, and the error categories that are now
+**closed** are in `docs/memory/facts/build.md`.
 
-Judge progress by **which error categories remain**, never by the error count. The count
-grows as more files are ported in, so "86 errors → 172 errors" can mean the port advanced,
-not that anything regressed.
-
-Current categories, and what each one means:
-
-| Error text | Meaning | Where it is documented |
-|---|---|---|
-| `package com.nextgen does not exist` | A file imports `com.nextgen.R`; the namespace is `com.tubeaio` | `facts/traps.md` trap 1 |
-| `com.google.android.material.* does not exist` | Material Components was **deliberately** removed; ported files still use it | `facts/traps.md` trap 2 |
-| `androidx.recyclerview.widget does not exist` | `recyclerview` is not in the version catalog | `facts/build.md` |
-| `androidx.viewpager.widget does not exist` | `viewpager` is not in the version catalog | `facts/build.md` |
-| `dataRepo.* does not exist` | A package not yet ported | `facts/source-tree.md` |
-| `cannot find symbol` | Usually cascading from one of the above | — |
+Do **not** "fix the build" by re-adding a dependency that was removed on purpose, or by
+deleting ported code. Those are decisions for the user — see `facts/traps.md`.
 
 ## Steps
 
 1. Run the command above.
-2. If it succeeds: say so plainly. That is a real milestone — note it in the session's
-   `docs/memory/log/` entry.
+2. If it succeeds: say so plainly. Note it in the session's `docs/memory/log/` entry.
 3. If it fails, group the errors by category:
 
    ```bash
@@ -49,14 +38,13 @@ Current categories, and what each one means:
      | grep -E 'error:' | sed 's/.*error: //' | sort | uniq -c | sort -rn
    ```
 
-4. Compare against the table. **A new category that is not in the table is the finding** —
-   report it, and add it to `docs/memory/facts/build.md` if it is not a one-off.
-5. If a category disappeared, that is progress worth saying out loud.
-6. Do **not** "fix the build" by re-adding a dependency that was removed on purpose, or by
-   deleting ported code. Those are decisions for the user — see `facts/traps.md`.
+4. Compare against the **closed** categories in `docs/memory/facts/build.md`. A category
+   that is not on that list is the finding — report it, and add it to `facts/build.md` if it
+   is not a one-off.
+5. If a category from that list reappeared, say so out loud: a closed trap has reopened.
 
 ## Completion criterion
 
-Done when you can state, in one sentence, which error categories remain and whether your
-change added any. "The build fails" is not a completion criterion; the build is *expected*
-to fail right now.
+Done when you can state, in one sentence, whether the build is green and, if it is not,
+which error category the change introduced. "The build fails" is not a completion
+criterion — a green build is the expected result.

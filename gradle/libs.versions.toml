@@ -1,29 +1,12 @@
-# ============================================================================
-# VERSION CATALOG: libs.versions.toml
-# ============================================================================
-# Centralized definition of library versions, third-party libraries, and plugins
-# used across the entire Android project.
-
 [versions]
-# ----------------------------------------------------------------------------
-# 1. Core Build & Database Versions
-# ----------------------------------------------------------------------------
 agp = "9.5.3"
 objectbox-db = "5.4.2"
-
-# ----------------------------------------------------------------------------
-# 2. AndroidX & Core Library Versions
-# ----------------------------------------------------------------------------
 coreKtx = "1.19.1"
 appcompat = "1.8.0"
 appcompact-document-file = "1.1.0"
 appcompact-lifecycle = "2.11.1"
 appcompact-biometric = "1.1.0"
 desugarJdkLibs = "2.1.5"
-
-# ----------------------------------------------------------------------------
-# 3. Media, Parsing & Network Library Versions
-# ----------------------------------------------------------------------------
 ytdlp-wrapper = "0.18.1"
 mp4-iso-parser = "1.1.22"
 newpipe-extractor = "0.26.5"
@@ -32,29 +15,13 @@ autolink = "0.12.0"
 nicehttp = "0.4.18"
 okhttp-sse = "5.5.1"
 retrofit = "3.0.0"
-
-# ----------------------------------------------------------------------------
-# 4. UI & Animation Library Versions
-# ----------------------------------------------------------------------------
 glide = "5.0.10"
 lottie-anim = "6.7.1"
 expandable-selection-view = "1.0.1"
-
-# ----------------------------------------------------------------------------
-# 5. Debugging & Quality Tooling Versions
-# ----------------------------------------------------------------------------
 leak-canary = "2.14"
 
-
 [libraries]
-# ----------------------------------------------------------------------------
-# 1. Core & Desugaring
-# ----------------------------------------------------------------------------
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugarJdkLibs" }
-
-# ----------------------------------------------------------------------------
-# 2. AndroidX Core & Lifecycle Libraries
-# ----------------------------------------------------------------------------
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version.ref = "appcompact-document-file" }
@@ -62,10 +29,6 @@ androidx-biometric = { group = "androidx.biometric", name = "biometric", version
 androidx-lifecycle-livedata = { module = "androidx.lifecycle:lifecycle-livedata", version.ref = "appcompact-lifecycle" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "appcompact-lifecycle" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "appcompact-lifecycle" }
-
-# ----------------------------------------------------------------------------
-# 3. Media, Extraction & Parsing Libraries
-# ----------------------------------------------------------------------------
 ytdlp = { module = "io.github.junkfood02.youtubedl-android:library", version.ref = "ytdlp-wrapper" }
 ffmpeg = { module = "io.github.junkfood02.youtubedl-android:ffmpeg", version.ref = "ytdlp-wrapper" }
 aria2c = { module = "io.github.junkfood02.youtubedl-android:aria2c", version.ref = "ytdlp-wrapper" }
@@ -77,27 +40,12 @@ retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit
 retrofit-converter-moshi = { module = "com.squareup.retrofit2:converter-moshi", version.ref = "retrofit" }
 okhttp-sse = { module = "com.squareup.okhttp3:okhttp-sse", version.ref = "okhttp-sse" }
 nicehttp = { module = "com.github.Blatzar:NiceHttp", version.ref = "nicehttp" }
-
-# ----------------------------------------------------------------------------
-# 4. Database Libraries
-# ----------------------------------------------------------------------------
 objectbox-android = { module = "io.objectbox:objectbox-android", version.ref = "objectbox-db" }
-
-# ----------------------------------------------------------------------------
-# 5. UI & Animation Libraries
-# ----------------------------------------------------------------------------
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie-anim" }
 expandable-selection-view = { module = "com.github.ashrafDoubleO7:ExpandableSelectionView", version.ref = "expandable-selection-view" }
-
-# ----------------------------------------------------------------------------
-# 6. Debugging & Quality Tooling
-# ----------------------------------------------------------------------------
 leak-canary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leak-canary" }
 
 [plugins]
-# ----------------------------------------------------------------------------
-# Plugins
-# ----------------------------------------------------------------------------
 android-application = { id = "com.android.application", version.ref = "agp" }
 objectbox = { id = "io.objectbox", version.ref = "objectbox-db" }

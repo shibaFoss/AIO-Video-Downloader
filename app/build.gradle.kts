@@ -2,6 +2,10 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.util.Properties
 
+// ============================================================================
+// 1. LOCAL PROPERTIES & HELPER FUNCTIONS
+// ============================================================================
+// Loads sensitive keys (e.g., API keys) from local.properties (ignored in Git).
 val localProperties = Properties().apply {
 	val propsFile = rootProject.file("local.properties")
 	if (propsFile.exists()) {
@@ -9,30 +13,41 @@ val localProperties = Properties().apply {
 	}
 }
 
+// Safely retrieves and escapes property values for injection into Java/Kotlin code.
 fun localProp(name: String): String {
 	val raw: String = localProperties.getProperty(name, "") ?: ""
 	return "\"" + raw.replace("\\", "\\\\")
 		.replace("\"", "\\\"") + "\""
 }
 
+// ============================================================================
+// 2. PLUGINS
+// ============================================================================
+// Applies required Gradle plugins for Android application compilation and ObjectBox DB.
 plugins {
 	alias(libs.plugins.android.application)
 	alias(libs.plugins.objectbox)
 }
 
+// ============================================================================
+// 3. ANDROID SDK & BUILD CONFIGURATION
+// ============================================================================
 android {
 	namespace = "com.tubeaio"
 	ndkVersion = "28.0.12916984 rc3"
 	
+	// Compile SDK version targeting Android API 37
 	compileSdk {
 		version = release(37)
 	}
 	
+	// Enables compile-time code generation features
 	buildFeatures {
 		buildConfig = true
 		viewBinding = true
 	}
 	
+	// Default configuration applied to all build variants
 	defaultConfig {
 		applicationId = "com.tubeaio.premium"
 		minSdk = 30
@@ -40,6 +55,7 @@ android {
 		versionCode = 26
 		versionName = "2026.09.02"
 		
+		// Inject API keys from local.properties into BuildConfig
 		buildConfigField(
 			"String", "TMDB_API_KEY",
 			localProp("tmdb.api.key")
@@ -50,10 +66,12 @@ android {
 			localProp("simkl.client.id")
 		)
 		
+		// Support vector drawables on older Android versions
 		vectorDrawables {
 			useSupportLibrary = true
 		}
 		
+		// Target CPU architectures for native binaries
 		ndk {
 			abiFilters += setOf(
 				"x86",
@@ -64,6 +82,7 @@ android {
 		}
 	}
 	
+	// Build variant configurations (Debug vs Release)
 	buildTypes {
 		debug {
 			isDebuggable = true
@@ -82,7 +101,6 @@ android {
 				packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
 			}
 			
-			
 			isDebuggable = false
 			isMinifyEnabled = true
 			isShrinkResources = true
@@ -99,6 +117,8 @@ android {
 			)
 		}
 	}
+	
+	// Packaging options for native libraries and duplicate resources
 	packaging {
 		jniLibs {
 			useLegacyPackaging = true
@@ -113,6 +133,7 @@ android {
 		}
 	}
 	
+	// ABI splits for generating architecture-specific binaries or universal APKs
 	splits {
 		abi {
 			isEnable = true
@@ -126,6 +147,8 @@ android {
 			isUniversalApk = true
 		}
 	}
+	
+	// Java language compatibility and desugaring options
 	compileOptions {
 		sourceCompatibility = JavaVersion.VERSION_17
 		targetCompatibility = JavaVersion.VERSION_17
@@ -133,11 +156,16 @@ android {
 	}
 }
 
-
+// ============================================================================
+// 4. KOTLIN COMPILATION TASK TARGETS
+// ============================================================================
 tasks.withType<KotlinCompile> {
 	compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 }
 
+// ============================================================================
+// 5. DEPENDENCIES
+// ============================================================================
 dependencies {
 	coreLibraryDesugaring(libs.desugar.jdk.libs)
 	implementation(libs.androidx.appcompat)

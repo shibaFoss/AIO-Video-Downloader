@@ -1,5 +1,15 @@
+# ============================================================================
+# VERSION CATALOG: libs.versions.toml
+# ============================================================================
+# Centralized definition of library versions, third-party libraries, and plugins
+# used across the entire Android project.
+
 [versions]
+# Gradle Plugin & Android SDK Tooling Versions
 agp = "9.5.3"
+objectbox-db = "5.4.2"
+
+# AndroidX & Core Library Versions
 coreKtx = "1.19.1"
 appcompat = "1.8.0"
 appcompact-document-file = "1.1.0"
@@ -7,20 +17,32 @@ appcompact-lifecycle = "2.11.1"
 appcompact-biometric = "1.1.0"
 desugarJdkLibs = "2.1.5"
 
+# Third-Party Library Versions
 expandable-selection-view = "1.0.1"
-objectbox-db = "5.4.2"
+
 
 [libraries]
+# Java Language Desugaring Support Library
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugarJdkLibs" }
+
+# AndroidX Core & Support Libraries
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version.ref = "appcompact-document-file" }
+androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "appcompact-biometric" }
+
+# AndroidX Lifecycle Libraries
 androidx-lifecycle-livedata = { module = "androidx.lifecycle:lifecycle-livedata", version.ref = "appcompact-lifecycle" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "appcompact-lifecycle" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "appcompact-lifecycle" }
-androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "appcompact-biometric" }
-androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version.ref = "appcompact-document-file" }
+
+# Third-Party UI Components
 expandable-selection-view = { module = "com.github.ashrafDoubleO7:ExpandableSelectionView", version.ref = "expandable-selection-view" }
-androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+
 
 [plugins]
+# Android Application Plugin
 android-application = { id = "com.android.application", version.ref = "agp" }
+
+# ObjectBox Database Plugin
 objectbox = { id = "io.objectbox", version.ref = "objectbox-db" }

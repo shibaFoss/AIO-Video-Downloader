@@ -139,6 +139,7 @@ tasks.withType<KotlinCompile> {
 }
 
 dependencies {
+	implementation(libs.androidx.recyclerview)
 	coreLibraryDesugaring(libs.desugar.jdk.libs)
 	debugImplementation(libs.leak.canary)
 	

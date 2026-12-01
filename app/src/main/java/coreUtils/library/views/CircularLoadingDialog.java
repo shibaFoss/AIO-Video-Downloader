@@ -1,8 +1,6 @@
 package coreUtils.library.views;
 
 import android.app.AlertDialog;
-import android.app.Dialog;
-import android.content.DialogInterface;
 import android.content.DialogInterface.OnDismissListener;
 import android.os.Build;
 import android.view.Gravity;

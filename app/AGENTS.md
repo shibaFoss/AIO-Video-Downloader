@@ -3,40 +3,43 @@
 Loaded when anything under `app/` is read. The root `AGENTS.md` holds the commands and the
 pointers; this file holds the rules for code and resources in this module.
 
-Rules here are **observed in the 51 files currently ported**, not inherited. Where the
+Rules here are **observed in the 54 files currently ported**, not inherited. Where the
 sibling project has a rule this repo does not yet follow, it is marked as a gap.
 
 ## Layout
 
 ```
-app/src/main/java/coreUtils/
-├── base/                 BaseApplication (currently an empty Application subclass)
-└── library/
-    ├── media/            MP4FileUtility, Vid2AudioConverter
-    ├── networks/         HttpClientProvider, NetworkUtils, URLDomains, URLUtility
-    ├── process/          LoggerUtils, ThreadTask, LogSanitizer, CrashLogWriter, helpers
-    ├── storage/          FileExtensions, FileStorageUtility, MediaStoreUtils
-    ├── strings/          ClipboardHelper, StringHelper
-    └── views/
-        ├── customs/      custom views and layouts
-        └── listeners/    EditTextListener, SeekBarListener
+app/src/main/java/
+├── coreUtils/
+│   ├── base/                 BaseActivity<VB>, BaseFragment<VB>, BaseApplication,
+│   │                         OnBackPressListener, RequiredPermissions
+│   └── library/
+│       ├── media/            MP4FileUtility, Vid2AudioConverter
+│       ├── networks/         HttpClientProvider, NetworkUtils, URLDomains, URLUtility
+│       ├── process/          LoggerUtils, ThreadTask, LogSanitizer, CrashLogWriter,
+│       │                     FragNavigator, helpers
+│       ├── storage/          FileExtensions, FileStorageUtility, MediaStoreUtils
+│       ├── strings/          ClipboardHelper, StringHelper
+│       └── views/            7 top-level files + customs/ + listeners/
+├── dataRepo/                 empty placeholder dirs (downloads/, userDetails/)
+└── userInterfaces/           aboutUs/AboutUsActivity
 ```
 
 Package names are **unqualified**: `coreUtils.library.process`, not `com.tubeaio.…`.
 
-The sibling's `dataRepo`, `sysModules` and `userInterface` packages **do not exist yet**.
-`DownloaderUtils` already imports from `dataRepo`, which is one of the current failures.
+`dataRepo/` exists but holds **no files** — nothing references `dataRepo.` from Java.
+`sysModules` is still absent.
 
 ## The `R` import
 
-**Namespace is `com.tubeaio`.** Every file must use `import com.tubeaio.R;`.
-
-15 files currently say `import com.nextgen.R;`. When you touch one, fix it. When you port a
-new file, fix it on arrival — otherwise the error count grows faster than you can read it.
+**Namespace is `com.tubeaio`.** Every file must use `import com.tubeaio.R;` — all 54 do.
 
 ```bash
-grep -rl 'import com\.nextgen\.R;' app/src/main/java
+grep -rl 'import com\.nextgen\.R;' app/src/main/java     # must stay empty
 ```
+
+Run that after porting anything: the sibling's namespace is `com.nextgen`, and a stray copy
+of that import is the single fastest way to break the build.
 
 ## Logging
 
@@ -82,13 +85,15 @@ are the norm — match the surrounding file.
   `app_texts_sizes.xml`, never from a font family.
 - **Text sizes** come from `app_texts_sizes.xml` (`smallest_text_size` …
   `extra_large_text_size`).
-- **Two string files exist and are not merged**: `app_strings.xml` (3 strings) and
+- **Two string files exist and are not merged**: `app_strings.xml` (12 strings) and
   `app_strings_v1.xml` (58). Check both before adding one.
 - Styles live in **`app_stylesheets.xml`** (14 styles, all `style_dialog.*` /
   `style_text_button*` / `style_app_ui_textview`) and `app_themes.xml` (2 themes). There is
   no `style.card`, `style.button.*` or `style.text.*`.
 - Read `docs/works/styleguide.md` before writing a layout. Sections marked *NOT APPLICABLE
   YET* describe styles this repo does not have — do not invent them to satisfy the guide.
+- **Indentation is mixed**: 33 of 54 Java files are tab-led, 21 are 2-space. Match the file
+  you are in.
 
 ## Build
 
@@ -98,6 +103,8 @@ are the norm — match the surrounding file.
 - `app/proguard-rules.pro` is referenced by the release `buildType`'s `proguardFiles(...)`
   but **does not exist**. Keep rules go in `app/src/main/keepRules/rules.keep`, which AGP
   collects automatically.
-- ViewBinding is on, DataBinding is off. **No `BaseActivity<VB>` / `BaseFragment<VB>`
-  exists here** — there are no activities or fragments at all yet, so do not assume the
-  sibling's screen patterns are available.
+- ViewBinding is on, DataBinding is off. **`BaseActivity<VB>` and `BaseFragment<VB>` do
+  exist** (`coreUtils.base`) with the sibling's shape — abstract `inflateBinding(...)`,
+  `binding`, `onLoadedLayout()`, `onBackButtonPress()`, `shouldLockOrientation()`.
+  `AboutUsActivity` is the one implementation. The manifest still declares **0 components**,
+  so no screen is launchable yet.

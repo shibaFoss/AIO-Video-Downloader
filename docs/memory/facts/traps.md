@@ -4,36 +4,46 @@ If this contradicts the code, the code wins. Fix this file.
 # Traps
 
 Hard-won lessons, **most costly first**. Only lessons from this repo live here.
+A trap whose cost has already been paid is kept, marked **CLOSED**, so the same mistake is
+not made again while porting more files.
 
-## 1. Ported files carry the sibling's namespace — `com.nextgen.R`
+## 1. Ported files carry the sibling's namespace — `com.nextgen.R` — **CLOSED 2026-12-01**
 
-**Cost: this is the entire build.** 15 files do `import com.nextgen.R;`; the namespace is
-`com.tubeaio`. Every `R.string.*` / `R.drawable.*` / `R.id.*` in those files fails with
-`package com.nextgen does not exist`, and the `cannot find symbol` errors cascade behind it.
+**Cost paid: this was the entire build failure** — 15 files did `import com.nextgen.R;`
+while the namespace is `com.tubeaio`, so every `R.string.*` / `R.drawable.*` / `R.id.*` in
+them failed with `package com.nextgen does not exist`, and `cannot find symbol` cascaded
+behind it.
 
-The fix is mechanical but touches 15 files. When porting more files from
-`00_tubeaio_nextgen`, **fix the `R` import on arrival**, before running anything — otherwise
-the error count grows faster than you can read it.
+**Resolution:** all files now `import com.tubeaio.R;`. The check returns 0:
 
 ```bash
-grep -rl 'import com\.nextgen\.R;' app/src/main/java     # the list
+grep -rl 'import com\.nextgen\.R;' app/src/main/java     # empty
 ```
 
-## 2. A dependency can be removed on purpose while ported files still need it
+**Still live as a rule:** when porting a new file from `00_tubeaio_nextgen`, **fix the `R`
+import on arrival**, before running anything — otherwise the error count grows faster than
+you can read it.
 
-**Cost: misreading a deliberate decision as an oversight, and reverting it.**
+## 2. A dependency can be removed on purpose while ported files still need it — **CLOSED 2026-12-01**
+
+**Cost paid:** misreading a deliberate decision as an oversight, and the temptation to revert
+it to make errors go away.
 
 Commit `13b036c` *"Remove Material Components dependency from version catalog"* removed
-Material Components **deliberately**. Four ported files still import it
+Material Components **deliberately**. Four ported files still imported it
 (`MaterialButton`, `ShapeableImageView`, `TextInputLayout`, `MaterialTextView`), so the build
-fails on `com.google.android.material.* does not exist`.
+failed on `com.google.android.material.* does not exist`.
 
-Do **not** re-add `com.google.android.material` to fix the build without asking. The removal
-was a decision; the correct resolution is either to strip those usages from the ported files
-or to restore the dependency knowingly. Same shape for `androidx.recyclerview` (3 files) and
-`androidx.viewpager` (1 file) — check the commit history before adding anything back.
+**Resolution:** the usages were **stripped** from the ported files — **0** files reference
+`com.google.android.material` now — and the dependency was **not** re-added. That was the
+choice the removal implied; do not reintroduce it.
 
-## 3. `proguard-rules.pro` is referenced but does not exist
+The same shape applies to anything else: `androidx.recyclerview` was resolved the other way
+(catalog entry `androidx-recyclerview = 1.4.0` + `implementation(libs.androidx.recyclerview)`,
+because three files genuinely use it), `androidx.viewpager` arrives transitively with no
+entry of its own. **Check the commit history before adding a dependency back.**
+
+## 3. `proguard-rules.pro` is referenced but does not exist — **live**
 
 **Cost: only the release build, but it will fail confusingly.**
 
@@ -44,7 +54,7 @@ Keep rules go in **`app/src/main/keepRules/rules.keep`** — AGP collects every 
 `src/main/keepRules` and passes them to R8 automatically. That file already exists and is
 seeded with the AGP template comment.
 
-## 4. `LogSanitizer` is written and unused
+## 4. `LogSanitizer` is written and unused — **live**
 
 **Cost: silent leakage of tokens and signatures into logs.**
 
@@ -52,6 +62,17 @@ seeded with the AGP template comment.
 — and has **zero callers**. Any new logging of a URL, header map or message that could carry
 a credential must route through it. The class existing is not the same as the rule being
 applied; check callers, not just existence.
+
+## 5. `./gradlew :app:tasks` hides tasks — **live**
+
+**Cost: a wrong conclusion about the toolchain, written into memory as fact.**
+
+`compileDebugKotlin` is not listed by `./gradlew :app:tasks --offline` because the plain
+`tasks` report omits tasks without a group. It is there under `--all`, and it runs
+`NO-SOURCE`. A session read the short report and recorded "Kotlin is not configured" —
+wrong, and it took an init-script probe to disprove.
+
+**Always pass `--all` when the question is "does this task exist?"**
 
 ## Not yet applicable — do not chase these
 
@@ -62,9 +83,10 @@ these exist in this repo yet:
   `callInTx` taking a `Callable`, `Query` being `Closeable`, `findLongs()` ignoring order).
   The ObjectBox **plugin** is applied (5.4.2) but there are **no `@Entity` classes** here.
 - **media3 / ExoPlayer traps.** No player, no `sysModules`, no dependencies on media3.
-- **`BaseActivity<VB>` / `BaseFragment<VB>` / `FragNavigator` patterns.** The sibling's
-  `FragNavigator` class exists here but there are no activities or fragments to drive.
 - **The orphaned `@NonNull` annotation-processing trap.** Nothing runs annotation processing
   yet beyond what AGP does.
+- ~~`BaseActivity<VB>` / `BaseFragment<VB>` / `FragNavigator` patterns~~ — **no longer
+  absent.** All three exist as of 2026-12-01 and `AboutUsActivity` uses `BaseActivity`.
+  Read `source-tree.md` before assuming the sibling's screen pattern is unavailable.
 
 When one of these becomes real, promote it into a numbered trap above with its cost.

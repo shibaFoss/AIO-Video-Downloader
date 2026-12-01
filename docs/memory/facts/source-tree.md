@@ -5,45 +5,66 @@ If this contradicts the code, the code wins. Fix this file.
 
 ## Shape
 
-Single Gradle module `:app`. Kotlin DSL. Everything currently lives under one package root:
+Single Gradle module `:app`. Kotlin DSL. Package names are unqualified — there is no
+`com.tubeaio.` prefix anywhere in `app/src/main/java`.
 
 ```
 app/src/main/java/
-├── coreUtils/
-│   ├── base/                    BaseApplication
+├── coreUtils/                 53 files
+│   ├── base/                  BaseActivity<VB>, BaseFragment<VB>, BaseApplication,
+│   │                           OnBackPressListener, RequiredPermissions
 │   └── library/
-│       ├── media/               MP4FileUtility, Vid2AudioConverter
-│       ├── networks/            HttpClientProvider, NetworkUtils, URLDomains, URLUtility
-│       ├── process/             LoggerUtils, ThreadTask, StringHelper callers, helpers
-│       ├── storage/             FileExtensions, FileStorageUtility, MediaStoreUtils
-│       ├── strings/             ClipboardHelper, StringHelper
-│       └── views/
-│           ├── customs/         AspectRatioImageView, MediaProgressSeekBar, and 8 more
-│           └── listeners/       EditTextListener, SeekBarListener
+│       ├── media/             MP4FileUtility, Vid2AudioConverter
+│       ├── networks/          HttpClientProvider, NetworkUtils, URLDomains, URLUtility
+│       ├── process/           20 files: LoggerUtils, ThreadTask, LogSanitizer,
+│       │                      CrashLogWriter, FragNavigator, helpers
+│       ├── storage/           FileExtensions, FileStorageUtility, MediaStoreUtils
+│       ├── strings/           ClipboardHelper, StringHelper
+│       └── views/             7 top-level files + customs/ (8) + listeners/ (2)
+├── dataRepo/                  0 files — empty downloads/ and userDetails/ dirs only
+└── userInterfaces/            1 file  — aboutUs/AboutUsActivity.java
 ```
 
-**55 Java files, 0 Kotlin files** as of 2026-12-01. The one `.kt` stub that briefly existed
-(`coreUtils/library/MP4FileUtility.kt`) was replaced by `coreUtils/library/media/MP4FileUtility.java`.
+**54 Java files, 0 Kotlin files** as of 2026-12-01.
 
-The sibling project's other three top-level packages — `dataRepo`, `sysModules`,
-`userInterface` — **are not here yet**. `DownloaderUtils.java` already imports from `dataRepo`,
-which is one of the current build failures.
+- `views/` top level: `ActivityAnimator`, `CircularLoadingDialog`, `MessageDialogBuilder`,
+  `PopupMenuBuilder`, `StylizedDialogBuilder`, `TextViewsUtils`, `ViewsUtility`.
+- `views/customs/`: `AutoFitGridLayoutManager`, `CarouselImageView`, `GridLayoutSpacing`,
+  `GridSpacingDecoration`, `MediaProgressSeekBar`, `NonSwappableViewPager`,
+  `StylizedToastView`, `VerticalProgressBar`.
+- `views/listeners/`: `EditTextListener`, `SeekBarListener`.
+- `dataRepo/` exists only as **empty directories** (git does not track them) — a placeholder
+  for the sibling's package. Nothing references `dataRepo.` from Java.
+- The sibling's `sysModules` package is still absent.
 
-**There are no `Activity`, `AppCompatActivity` or `BaseActivity` subclasses.** The manifest
-declares `<application>` with **zero** components: no activities, services, receivers or
-providers.
+## Screens: one activity, no manifest entry
+
+`userInterfaces/aboutUs/AboutUsActivity extends BaseActivity<ActivityAboutUsBinding>` — the
+first real screen. It uses ViewBinding (`com.tubeaio.databinding.ActivityAboutUsBinding`)
+and calls `coreUtils.library.views.ActivityAnimator`.
+
+**The manifest declares `<application>` with zero components** — no `<activity>`,
+`<service>`, `<receiver>` or `<provider>` — so `AboutUsActivity` cannot be launched yet.
+Registered components: **0 as of 2026-12-01**.
+
+`BaseActivity<VB>` / `BaseFragment<VB>` **do exist** here (`coreUtils.base`), with the
+sibling's shape: abstract `inflateBinding(...)`, `binding` field, `onLoadedLayout()`,
+`onBackButtonPress()`, `shouldLockOrientation()`. `BaseFragment` implements
+`OnBackPressListener`. `FragNavigator` lives in `coreUtils.library.process`.
 
 ## Resources
 
-| Directory | State |
+| Directory | State (2026-12-01) |
 |---|---|
-| `res/layout/` | **2 files** as of 2026-12-01: `activity_about_us.xml`, `dialog_stylized_window.xml`. Neither has an Activity class nor a manifest entry. |
-| `res/values/` | `app_colors`, `app_attrs`, `app_strings`, `app_strings_v1`, `app_dimens`, `app_stylesheets`, `app_texts_sizes`, `app_themes` |
+| `res/layout/` | **5 files**: `activity_about_us`, `dialog_normal_message`, `dialog_static_loading`, `dialog_stylized_window`, `layout_stylized_toast` |
+| `res/values/` | `app_attrs`, `app_colors`, `app_dimens`, `app_strings`, `app_strings_v1`, `app_stylesheets`, `app_texts_sizes`, `app_themes` |
 | `res/values-night/` | `app_colors` only |
-| `res/drawable*` | **59 files** across base + `-night` + 5 density buckets |
-| `res/anim/` | 18 transition animations |
-| `res/raw/` | 14 Lottie `.lottie` files, 2 sounds, `moviebox_local_server.html` |
-| `res/font/`, `res/mipmap*/`, `res/xml/` | populated |
+| `res/drawable*` | **59 files**: 23 base + 7 × 5 density buckets + `drawable-night/bg_activity_gradient.xml` |
+| `res/anim/` | **17** transition animations |
+| `res/raw/` | **17**: 14 `.lottie`, 2 sounds, `moviebox_local_server.html` |
+| `res/font/` | 15 files |
+| `res/mipmap*/` | 1 file each across anydpi-v26 + 5 densities |
+| `res/xml/` | `file_paths.xml` |
 
 ### Resource facts worth knowing
 
@@ -51,7 +72,8 @@ providers.
   bare `dp` — reference `@dimen/_N`. `activity_about_us.xml` already does.
 - `app_texts_sizes.xml` defines the text-size ramp (`smallest_text_size` → `extra_large_text_size`)
   and the font-weight integers (`light_font_weight` 300 … `bold_font_weight` 800).
-- `app_strings.xml` has **3** strings; `app_strings_v1.xml` has **58**. They are not yet merged.
+- `app_strings.xml` has **12** strings; `app_strings_v1.xml` has **58**. They are not yet
+  merged — check both before adding one.
 - `app_attrs.xml` declares one styleable: `MediaProgressSeekBar`.
 - `app_stylesheets.xml` holds **14** styles: `style_dialog.*`, `style_dialog_window*`,
   `style_text_button*`, `style_app_ui_textview`. **There is no `style.card`, `style.button.*`
@@ -81,5 +103,13 @@ Other notable attributes: `supportsRtl="false"`, `usesCleartextTraffic="true"`,
 
 ## Entry point
 
-`coreUtils.base.BaseApplication` is currently an empty `Application` subclass — just
-`extends Application {}`. The sibling's carefully ordered `onCreate` chain does not exist here.
+`coreUtils.base.BaseApplication` is **not** an empty subclass any more, but it is still a
+stub:
+
+- `INSTANCE` is a `private static` field with `getInstance()` — **nothing ever assigns it**,
+  so `getInstance()` returns `null` today.
+- `isDebugBuild()` returns the literal `false`, ignoring `BuildConfig.IS_DEBUG_MODE_ON`.
+- There is **no `onCreate()`** — no init chain from the sibling.
+
+Both are recorded as observations with evidence, not as intent: *`grep -n INSTANCE
+BaseApplication.java` shows only the declaration and the getter.*

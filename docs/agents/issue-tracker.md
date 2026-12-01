@@ -2,8 +2,9 @@
 
 Issues and specs for this repo live as markdown files under `.scratch/`.
 
-This repo has **no git remote** and no `gh`, `glab`, `jira` or `linear` binary installed, so
-the tracker that can actually be written to is the local one. Re-running
+This repo has **a git remote** (`github.com/shibaFoss/AIO-Video-Downloader`) but no `gh`,
+`glab`, `jira` or `linear` binary installed, so nothing can be pushed to a hosted tracker
+from here — the tracker that can actually be written to is the local one. Re-running
 `/setup-matt-pocock-skills` is only necessary if you want to switch trackers.
 
 `.scratch/` is gitignored — it is a working area, not a record. Anything that turns out to

@@ -1,11 +1,12 @@
 # AGENTS.md — TubeAIO NextGen (KT)
 
 A ground-up Kotlin/Java rewrite of the TubeAIO Android app. Single Gradle module `:app`,
-Kotlin DSL, no CI, no remote, no tests.
+Kotlin DSL, a git remote (`github.com/shibaFoss/AIO-Video-Downloader`), no CI, no tests.
 
-**State on 2026-12-01: the build does not compile.** A port from
-`00_tubeaio_nextgen` is in progress. Do not read that as a broken toolchain — see
-`docs/memory/facts/build.md` for the error categories.
+**State on 2026-12-01: the debug build compiles.** The port from `00_tubeaio_nextgen`
+continues, and `./gradlew :app:compileDebugJavaWithJavac --offline` is **BUILD SUCCESSFUL**
+— treat it as a regression check, not a progress meter. Details and the two non-fatal
+notices: `docs/memory/facts/build.md`.
 
 ## Read before touching anything
 
@@ -26,12 +27,11 @@ If a fact contradicts the code, **the code wins** — fix the `facts/` file.
 Always pass `--offline`; it is the verified path.
 
 ```bash
-./gradlew :app:compileDebugJavaWithJavac --offline    # compile check, ~6s
+./gradlew :app:compileDebugJavaWithJavac --offline    # compile check, ~11s
 ```
 
-- It **currently fails** while the port is unfinished. Judge progress by which *error
-  categories* remain, not by the error count — the count grows as files land.
-- There are no unit tests, no `androidTest`, no lint baseline, and no `scripts/`.
+- It is green. Run it after any source or Gradle change; a new failure is a regression.
+- There are no unit tests, no `androidTest`, no lint baseline, no `scripts/`, no CI.
 - Release (`isMinifyEnabled`) is separately expected to fail: `proguard-rules.pro` is
   referenced but absent. Keep rules go in `app/src/main/keepRules/`.
 
@@ -53,8 +53,9 @@ Full map: `docs/README.md`. Placement rules: `docs/AGENTS.md`.
 
 ### Issue tracker
 
-Local markdown under `.scratch/<feature>/`. No git remote and no `gh`/`glab`/`jira`/`linear`
-binary, so GitHub Issues is not usable. See `docs/agents/issue-tracker.md`.
+Local markdown under `.scratch/<feature>/`. There is a git remote but no `gh`/`glab`/
+`jira`/`linear` binary, so GitHub Issues is not reachable from here — the local tracker is
+what can be written to. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -78,17 +79,19 @@ at the end of any session that changed project state.
 `app/AGENTS.md` carries the module's build and code conventions. It loads automatically
 when files under `app/` are read.
 
-Two things to know up front:
+Three things to know up front:
 
-- **Ported files import `com.nextgen.R`; this repo's namespace is `com.tubeaio`.** 15 files
-  are wrong. Fix the import as files arrive. See `docs/memory/facts/traps.md`.
-- **Material Components was deliberately removed** from the version catalog, but four
-  ported files still import it. Do not re-add the dependency to make errors go away without
-  confirming that is wanted — the removal was a decision, not an oversight.
+- **Every file must `import com.tubeaio.R;`** — the namespace is `com.tubeaio`, never the
+  sibling's `com.nextgen`. That trap is closed, but a newly ported file will bring it back.
+  See `docs/memory/facts/traps.md`.
+- **Material Components was deliberately removed** from the version catalog and its usages
+  were stripped from the ported files. Do not re-add the dependency to make errors go away —
+  the removal was a decision, not an oversight.
+- **Indentation is mixed** (33 files tab-led, 21 space-led). Match the file you are in.
 
 ## Toolchain
 
-Gradle 9.6.0, AGP 9.5.3, JDK 17, compile/target SDK 37, minSdk 30,
+Gradle 9.9.3, AGP 9.5.3, JDK 17, compile/target SDK 37, minSdk 30,
 namespace `com.tubeaio`, applicationId `com.tubeaio.premium`.
 Kotlin DSL only — there is no Groovy Gradle file.
 

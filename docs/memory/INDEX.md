@@ -9,7 +9,7 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 | File | Holds | Read when |
 |---|---|---|
-| `facts/build.md` | Toolchain, build commands, what fails | Touching Gradle, SDK, versions, or verifying a change |
+| `facts/build.md` | Toolchain, versions, build commands, current build state | Touching Gradle, SDK, versions, or verifying a change |
 | `facts/source-tree.md` | Layout, packages, resources, entry points | Creating or moving source, resources, or manifests |
 | `facts/conventions.md` | Coding rules: logging, async, strings, UI, navigation | Writing or reviewing Kotlin, XML layouts, or Gradle |
 | `facts/traps.md` | Hard-won lessons, sorted by cost | Before doing anything that looks like a known trap |
@@ -18,18 +18,20 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-01 — views audit + memory refresh** (`log/2026-12-01-views-audit-and-memory-refresh.md`)
+  — 35 findings over the 7 files in `coreUtils/library/views/`, 5 of them needing a decision;
+  and the memory rewritten after the library cleanup turned the build green —
+  `com.nextgen.R` and Material usages gone, `BaseActivity<VB>` and `userInterfaces/` now exist.
 - **2026-12-01 — scaffold** — memory, docs and skills structure created for this repo.
 
 ## Open items
 
 Each is an observation read from disk, not a conclusion. Resolve by running something.
 
-1. **Kotlin is not configured, in a repo named `kt_regen`.** `./gradlew :app:tasks --offline`
-   lists **no `compileDebugKotlin` task**; the catalog pins no Kotlin version; neither build
-   script applies `org.jetbrains.kotlin.android`; and there are **0 `.kt` files**. The
-   `JvmTarget` / `KotlinCompile` imports in `app/build.gradle.kts` resolve (AGP puts them on
-   the classpath) but are inert — `tasks.withType<KotlinCompile>` matches nothing. Resolved
-   as *observed*, undecided as *intended*. *Evidence: the `tasks` output and the file counts.*
+1. **Kotlin toolchain works; no Kotlin source exists.** `compileDebugKotlin` runs
+   `NO-SOURCE`, `KotlinBaseApiPlugin` is applied, and the KGP version (2.2.10) comes from
+   AGP — there are **0 `.kt` files** in a repo named `kt_regen`. Whether Kotlin sources are
+   intended is undecided. *Evidence: the build log and the file count.*
 2. **`app/proguard-rules.pro` does not exist.** The release `buildType` block passes it to
    `proguardFiles(...)`. Release (`isMinifyEnabled = true`) is expected to fail; debug is
    unaffected. Keep rules belong in `src/main/keepRules/`. *Evidence: `ls` fails.*
@@ -38,12 +40,20 @@ Each is an observation read from disk, not a conclusion. Resolve by running some
    *Evidence: `ls` and `app/build.gradle.kts` `buildTypes` block.*
 4. **No tests, no `app/src/test`.** Nothing pins behaviour yet.
    *Evidence: `app/src/` contains only `main/`.*
-5. **No `README.md`, `LICENSE.md`, `scripts/` or CI.** Verification is local and manual.
-   *Evidence: project root listing.*
-6. **Material Components was removed on purpose while 4 ported files still import it.**
-   Resolving it needs a decision: strip the usages, or restore the dependency knowingly.
-   Not something to fix silently. See `facts/traps.md` trap 2. *Evidence: commit
-   `13b036c` plus the import grep.*
+5. **No `scripts/` and no CI** (`.github/` is absent). `README.md` and `LICENSE.md` do now
+   exist at the root. Verification is local and manual. *Evidence: project root listing.*
+6. **`AboutUsActivity` exists but the manifest declares 0 components**, so no screen can be
+   launched. *Evidence: `grep -c '<activity' AndroidManifest.xml` → 0.*
+7. **`BaseApplication` is a stub that would return `null`.** `INSTANCE` is never assigned and
+   `isDebugBuild()` hardcodes `false`, ignoring `BuildConfig.IS_DEBUG_MODE_ON`; there is no
+   `onCreate()`. *Evidence: the file body.*
+8. **Indentation is split: 33 files tab-led, 21 space-led.** `conventions.md` says match the
+   file, but no canonical choice has been made, so new files will drift either way.
+   *Evidence: per-file count of leading-tab vs leading-space lines.*
+9. **The `views/` audit report was never written to disk** — only its conclusions in the
+   session. Four findings were re-verified still present (mislabelled logger tag, slide
+   style used by `enableFadeInAnimation`, unused `anchorLocation[0]`, `normalizeTallSymbols`
+   never applying its result); five need a user decision. *Evidence: re-grep this session.*
 
 Carry these forward until they are resolved; delete a number when it is closed, and add
 the resolution to the `facts/` file it belongs to.

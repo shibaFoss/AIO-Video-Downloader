@@ -84,4 +84,6 @@ Tell the user which files were touched and why — one line each. Do not paste f
 Done when `git status --short` shows the memory files you intended, `INDEX.md` is under
 100 lines, and no `facts/` statement is known to be false.
 
-**Do not commit.** This repo has no remote and commits are only made when the user asks.
+**Do not commit unless the user asks.** A remote exists
+(`github.com/shibaFoss/AIO-Video-Downloader`), so commits would be pushable — but commits
+are made only on request.

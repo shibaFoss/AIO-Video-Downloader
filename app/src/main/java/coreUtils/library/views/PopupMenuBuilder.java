@@ -22,7 +22,7 @@ import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleEventObserver;
 import androidx.lifecycle.LifecycleOwner;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 
 import java.lang.ref.WeakReference;
 import java.util.Objects;

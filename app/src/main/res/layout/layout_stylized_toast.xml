@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="wrap_content"
+	android:layout_height="wrap_content"
+	android:layout_margin="@dimen/_5"
+	app:cardBackgroundColor="@color/color_cardview_bg"
+	app:cardCornerRadius="@dimen/default_radius">
+	
+	<androidx.appcompat.widget.LinearLayoutCompat
+		android:layout_width="wrap_content"
+		android:layout_height="@dimen/_40"
+		android:orientation="horizontal">
+		
+		<androidx.appcompat.widget.AppCompatImageView
+			android:id="@+id/imgIcon"
+			android:layout_width="@dimen/_22"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_vertical"
+			android:layout_marginStart="@dimen/_15"
+			android:adjustViewBounds="true"
+			android:importantForAccessibility="no"
+			android:scaleType="fitXY"
+			android:src="@drawable/img_app_logo"
+			tools:ignore="ImageContrastCheck,UseAppTint" />
+		
+		<androidx.appcompat.widget.AppCompatTextView
+			android:id="@+id/txLabel"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_vertical"
+			android:layout_marginStart="@dimen/_10"
+			android:layout_marginTop="@dimen/_5"
+			android:layout_marginEnd="@dimen/_25"
+			android:layout_marginBottom="@dimen/_5"
+			android:ellipsize="end"
+			android:gravity="center_vertical"
+			android:maxLines="1"
+			android:paddingEnd="@dimen/_10"
+			android:singleLine="true"
+			android:textColor="@color/color_text_primary"
+			android:textFontWeight="@integer/regular_font_weight"
+			android:textSize="@dimen/normal_text_size"
+			tools:ignore="SpUsage,TextSizeCheck,VisualLintSystemUi"
+			tools:text="@string/sample_text_message" />
+	
+	</androidx.appcompat.widget.LinearLayoutCompat>
+</androidx.cardview.widget.CardView>

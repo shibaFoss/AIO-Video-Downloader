@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="wrap_content"
+	android:layout_height="wrap_content"
+	android:layout_margin="@dimen/_10"
+	app:cardBackgroundColor="@color/color_cardview_bg"
+	app:cardCornerRadius="@dimen/default_radius">
+	
+	<FrameLayout
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="center"
+		android:alpha="1">
+		
+		<com.airbnb.lottie.LottieAnimationView
+			android:id="@+id/imgAnimation"
+			android:layout_width="@dimen/_80"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_horizontal"
+			android:layout_marginHorizontal="@dimen/_5"
+			android:adjustViewBounds="true"
+			android:hardwareAccelerated="true"
+			android:importantForAccessibility="no"
+			android:layerType="hardware"
+			app:lottie_autoPlay="true"
+			app:lottie_enableMergePathsForKitKatAndAbove="true"
+			app:lottie_loop="true"
+			app:lottie_rawRes="@raw/anim_circle_loading"
+			tools:ignore="ImageContrastCheck,VisualLintBounds" />
+	
+	</FrameLayout>
+</androidx.cardview.widget.CardView>

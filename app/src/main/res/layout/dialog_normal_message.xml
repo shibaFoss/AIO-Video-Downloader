@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:background="@color/color_transparent">
+	
+	<androidx.appcompat.widget.AppCompatTextView
+		android:id="@+id/tvDialogMessage"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:autoLink="web"
+		android:ellipsize="end"
+		android:maxLines="10"
+		android:singleLine="false"
+		android:textColor="@color/color_text_primary"
+		android:textFontWeight="@integer/regular_font_weight"
+		android:textSize="@dimen/message_text_size"
+		tools:ignore="SpUsage,TextSizeCheck,VisualLintSystemUi"
+		tools:text="@string/something_went_wrong" />
+
+</androidx.core.widget.NestedScrollView>

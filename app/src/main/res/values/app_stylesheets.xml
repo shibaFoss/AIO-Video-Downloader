@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+	
+	<dimen name="default_radius">@dimen/_10</dimen>
+	<dimen name="actionbar_height_size">@dimen/_48</dimen>
+	<dimen name="actionbar_button_width_size">@dimen/_50</dimen>
+	
+	<style name="style_app_ui_textview">
+		<item name="android:textFontWeight">@integer/regular_font_weight</item>
+		<item name="android:includeFontPadding">false</item>
+		<item name="android:lineSpacingMultiplier">1</item>
+	</style>
+	
+	<style name="style_text_button">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">@dimen/_42</item>
+		<item name="android:singleLine">true</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:layout_marginTop">@dimen/_5</item>
+		<item name="android:layout_marginBottom">@dimen/_5</item>
+		<item name="android:layout_marginStart">@dimen/_5</item>
+		<item name="android:layout_marginEnd">@dimen/_5</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:letterSpacing">0.025</item>
+		<item name="android:textAllCaps">false</item>
+		<item name="android:textSize">@dimen/normal_text_size</item>
+		<item name="android:textStyle">normal</item>
+		<item name="android:drawablePadding">@dimen/_5</item>
+		<item name="android:background">@drawable/bg_button_negative</item>
+		<item name="android:clickable">true</item>
+	</style>
+	
+	<style name="style_text_button.negative" parent="style_text_button">
+		<item name="android:textColor">@color/color_text_secondary</item>
+		<item name="android:textFontWeight">@integer/medium_font_weight</item>
+		<item name="android:background">@drawable/bg_button_negative</item>
+	</style>
+	
+	<style name="style_text_button.negative.small" parent="style_text_button.negative">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textColor">@color/color_text_secondary</item>
+		<item name="android:paddingEnd">@dimen/_10</item>
+		<item name="android:background">@drawable/bg_button_negative</item>
+	</style>
+	
+	<style name="style_text_button.positive" parent="style_text_button">
+		<item name="android:paddingTop">@dimen/_5</item>
+		<item name="android:paddingBottom">@dimen/_5</item>
+		<item name="android:textColor">@color/color_text_primary</item>
+		<item name="android:textFontWeight">@integer/bold_font_weight</item>
+		<item name="android:textStyle">bold</item>
+		<item name="android:paddingEnd">@dimen/_10</item>
+		<item name="android:background">@drawable/bg_button_negative</item>
+	</style>
+	
+	<style name="style_text_button.popup" parent="style_text_button.negative">
+		<item name="android:textColor">@color/color_text_primary</item>
+		<item name="android:textFontWeight">@integer/regular_font_weight</item>
+		<item name="android:layout_margin">@dimen/_5</item>
+	</style>
+	
+	<style name="style_dialog_window" parent="Theme.AppCompat.DayNight.Dialog.MinWidth">
+		<item name="android:windowBackground">@color/color_transparent</item>
+		<item name="android:windowIsFloating">true</item>
+		<item name="android:windowIsTranslucent">true</item>
+		<item name="android:backgroundDimEnabled">true</item>
+		<item name="android:windowMinWidthMajor">100%</item>
+		<item name="android:windowMinWidthMinor">100%</item>
+		<item name="android:windowLightStatusBar">true</item>
+		<item name="android:windowLightNavigationBar">true</item>
+	</style>
+	
+	<style name="style_dialog.title">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">match_parent</item>
+		<item name="android:textSize">@dimen/sub_heading_text_size</item>
+		<item name="android:textColor">@color/color_text_primary</item>
+		<item name="android:textFontWeight">@integer/bold_font_weight</item>
+		<item name="android:gravity">center</item>
+		<item name="android:layout_gravity">center</item>
+	</style>
+	
+	<style name="style_dialog.message">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:gravity">center</item>
+		<item name="android:textSize">@dimen/normal_text_size</item>
+		<item name="android:textColor">@color/color_text_primary</item>
+		<item name="android:textColorLink">@color/color_secondary</item>
+		<item name="android:textFontWeight">@integer/regular_font_weight</item>
+	</style>
+	
+	<style name="style_dialog.positive_button" parent="style_text_button.positive" />
+	
+	<style name="style_dialog.negative_button" parent="style_text_button.negative" />
+	
+	<style name="style_dialog.animation">
+		<item name="android:windowEnterAnimation">@anim/anim_slide_up_enter</item>
+		<item name="android:windowExitAnimation">@anim/anim_slide_down_exit</item>
+	</style>
+	
+	<style name="style_dialog_window.slide_animation">
+		<item name="android:windowEnterAnimation">@anim/anim_slide_up_enter</item>
+		<item name="android:windowExitAnimation">@anim/anim_slide_down_exit</item>
+	</style>
+	
+	<style name="style_dialog_window.fade_animation">
+		<item name="android:windowEnterAnimation">@anim/anim_fade_enter</item>
+		<item name="android:windowExitAnimation">@anim/anim_fade_exit</item>
+	</style>
+
+</resources>

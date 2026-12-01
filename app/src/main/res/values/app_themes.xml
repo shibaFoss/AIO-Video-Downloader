@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+	
+	<style name="style.application" parent="Theme.AppCompat.DayNight.NoActionBar">
+		<item name="colorPrimary">@color/color_primary</item>
+		<item name="colorPrimaryDark">@color/color_primary_dark</item>
+		<item name="colorSecondary">@color/color_secondary</item>
+		<item name="colorSecondaryVariant">@color/color_secondary_variant</item>
+		
+		<item name="android:statusBarColor">@color/color_surface</item>
+		<item name="android:navigationBarColor">@color/color_surface</item>
+		<item name="android:windowLightStatusBar">true</item>
+		<item name="android:windowLightNavigationBar">true</item>
+		
+		<item name="android:windowBackground">@color/color_surface</item>
+		<item name="android:windowActivityTransitions">false</item>
+		<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+		<item name="android:windowTranslucentStatus">false</item>
+		<item name="android:windowTranslucentNavigation">false</item>
+		<item name="android:fitsSystemWindows">true</item>
+		
+		<item name="fontFamily">@font/style_app_fonts</item>
+		<item name="android:textColorPrimary">@color/color_text_primary</item>
+		<item name="android:textColorSecondary">@color/color_text_secondary</item>
+		<item name="android:textColorHint">@color/color_text_hint</item>
+		<item name="android:textColorLink">@color/color_secondary</item>
+		<item name="android:autofilledHighlight">@color/color_transparent</item>
+		
+		<item name="android:textViewStyle">@style/style_app_ui_textview</item>
+		<item name="android:checkboxStyle">@style/style_app_ui_textview</item>
+		<item name="android:switchStyle">@style/style_app_ui_textview</item>
+		
+		<item name="android:scrollbars">none</item>
+		<item name="android:fadeScrollbars">true</item>
+		<item name="android:scrollbarThumbVertical">@color/color_transparent</item>
+		<item name="android:scrollbarThumbHorizontal">@color/color_transparent</item>
+	</style>
+	
+	<style name="style.application.transparent" parent="style.application">
+		<item name="android:windowBackground">@color/color_transparent</item>
+		<item name="android:colorBackground">@color/color_transparent</item>
+		<item name="android:windowIsFloating">false</item>
+		<item name="android:windowIsTranslucent">true</item>
+		<item name="android:backgroundDimEnabled">false</item>
+		
+		<item name="android:statusBarColor">@color/color_transparent</item>
+		<item name="android:navigationBarColor">@color/color_transparent</item>
+		<item name="android:windowLightStatusBar">false</item>
+		<item name="android:windowLightNavigationBar">false</item>
+		<item name="android:windowDrawsSystemBarBackgrounds">true</item>
+	</style>
+	
+</resources>

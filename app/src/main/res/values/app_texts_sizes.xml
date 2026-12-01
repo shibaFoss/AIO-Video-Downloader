@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<integer name="light_font_weight">300</integer>
+	<integer name="regular_font_weight">400</integer>
+	<integer name="medium_font_weight">500</integer>
+	<integer name="semi_bold_font_weight">600</integer>
+	<integer name="bold_font_weight">800</integer>
+	
+	<dimen name="smallest_text_size">@dimen/_8</dimen>
+	<dimen name="smaller_text_size">@dimen/_9</dimen>
+	<dimen name="small_text_size_v2">@dimen/_10</dimen>
+	<dimen name="small_text_size">@dimen/_11</dimen>
+	<dimen name="message_text_size">@dimen/_12</dimen>
+	<dimen name="normal_text_size">@dimen/_13</dimen>
+	<dimen name="normal_text_size_v2">@dimen/_14</dimen>
+	<dimen name="popup_menu_text_size">@dimen/_14</dimen>
+	<dimen name="actionbar_text_size">@dimen/_15</dimen>
+	<dimen name="sub_heading_text_size">@dimen/_16</dimen>
+	<dimen name="title_text_size">@dimen/_17</dimen>
+	<dimen name="extra_large_text_size">@dimen/_18</dimen>
+	<dimen name="large_text_size">@dimen/_19</dimen>
+	<dimen name="larger_text_size">@dimen/_20</dimen>
+	<dimen name="largest_text_size">@dimen/_22</dimen>
+</resources>

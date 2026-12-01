@@ -27,12 +27,14 @@ public class VerticalProgressBar extends View {
 		this(context, null);
 	}
 	
-	public VerticalProgressBar(@NonNull Context context, @Nullable AttributeSet attrs) {
+	public VerticalProgressBar(@NonNull Context context,
+	                           @Nullable AttributeSet attrs) {
 		this(context, attrs, 0);
 	}
 	
 	public VerticalProgressBar(@NonNull Context context,
-	                           @Nullable AttributeSet attrs, int defStyleAttr) {
+	                           @Nullable AttributeSet attrs,
+	                           int defStyleAttr) {
 		super(context, attrs, defStyleAttr);
 		
 		backgroundPaint.setColor(ContextCompat.getColor(context,
@@ -57,7 +59,8 @@ public class VerticalProgressBar extends View {
 	}
 	
 	@Override
-	protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+	protected void onMeasure(int widthMeasureSpec,
+	                         int heightMeasureSpec) {
 		int desiredWidth = dpToPx(TOUCH_WIDTH_DP);
 		int desiredHeight = dpToPx(200);
 		
@@ -71,7 +74,9 @@ public class VerticalProgressBar extends View {
 	protected void onDraw(@NonNull Canvas canvas) {
 		super.onDraw(canvas);
 		
-		final float trackWidth = Math.min(getWidth(), dpToPx(TRACK_WIDTH_DP));
+		final float trackWidth = Math.min(getWidth(),
+			dpToPx(TRACK_WIDTH_DP));
+		
 		final float left = (getWidth() - trackWidth) / 2f;
 		final float right = left + trackWidth;
 		final float radius = trackWidth / 2f;

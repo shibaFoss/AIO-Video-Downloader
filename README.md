@@ -109,6 +109,6 @@ And of course — **everything the original AIO had, and more.** We're not leavi
 > - **Redistribution is strictly prohibited**, whether commercial or free.
 > - Commercial use requires a separate paid license from the Licensor.
 >
-> See [license.md](license.md) for full terms.
+> See [LICENSE](LICENSE.md) for full terms.
 
 ---

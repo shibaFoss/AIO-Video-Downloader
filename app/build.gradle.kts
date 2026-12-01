@@ -168,6 +168,8 @@ tasks.withType<KotlinCompile> {
 // ============================================================================
 dependencies {
 	coreLibraryDesugaring(libs.desugar.jdk.libs)
+	debugImplementation(libs.leak.canary)
+	
 	implementation(libs.androidx.appcompat)
 	implementation(libs.androidx.biometric)
 	implementation(libs.androidx.documentfile)
@@ -176,4 +178,14 @@ dependencies {
 	implementation(libs.androidx.lifecycle.viewmodel)
 	implementation(libs.expandable.selection.view)
 	implementation(libs.androidx.core.ktx)
+	
+	implementation(libs.aria2c)
+	implementation(libs.ffmpeg)
+	implementation(libs.mp4.iso.parser)
+	implementation(libs.ytdlp)
+	implementation(libs.glide)
+	implementation(libs.lottie)
+	implementation(libs.autolink)
+	
+	
 }

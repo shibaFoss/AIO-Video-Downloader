@@ -16,6 +16,15 @@ appcompact-document-file = "1.1.0"
 appcompact-lifecycle = "2.11.1"
 appcompact-biometric = "1.1.0"
 desugarJdkLibs = "2.1.5"
+mp4-iso-parser = "1.1.22"
+ytdlp-wrapper = "0.18.1"
+
+jsoup = "1.24.1"
+glide = "5.0.10"
+autolink = "0.12.0"
+leak-canary = "2.14"
+lottie-anim = "6.7.1"
+newpipe-extractor = "0.26.5"
 
 # Third-Party Library Versions
 expandable-selection-view = "1.0.1"
@@ -39,6 +48,18 @@ androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmode
 # Third-Party UI Components
 expandable-selection-view = { module = "com.github.ashrafDoubleO7:ExpandableSelectionView", version.ref = "expandable-selection-view" }
 
+ytdlp = { module = "io.github.junkfood02.youtubedl-android:library", version.ref = "ytdlp-wrapper" }
+ffmpeg = { module = "io.github.junkfood02.youtubedl-android:ffmpeg", version.ref = "ytdlp-wrapper" }
+aria2c = { module = "io.github.junkfood02.youtubedl-android:aria2c", version.ref = "ytdlp-wrapper" }
+mp4-iso-parser = { module = "com.googlecode.mp4parser:isoparser", version.ref = "mp4-iso-parser" }
+objectbox-android = { module = "io.objectbox:objectbox-android", version.ref = "objectbox-db" }
+
+lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie-anim" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
+newpipe-extractor = { module = "com.github.TeamNewPipe:NewPipeExtractor", version.ref = "newpipe-extractor" }
+autolink = { module = "org.nibor.autolink:autolink", version.ref = "autolink" }
+leak-canary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leak-canary" }
 
 [plugins]
 # Android Application Plugin

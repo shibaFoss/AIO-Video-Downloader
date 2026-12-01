@@ -43,5 +43,30 @@
         tools:targetApi="33">
 
     </application>
-
+    
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="message/rfc822" />
+        </intent>
+        
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.whatsapp" />
+        <package android:name="com.ted.android" />
+        <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.soundcloud.android" />
+        <package android:name="com.pinterest" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.dailymotion.dailymotion" />
+        <package android:name="com.reddit.frontpage" />
+        <package android:name="com.twitter.android" />
+    </queries>
 </manifest>

@@ -10,4 +10,8 @@ public class BaseApplication extends Application {
 	public static BaseApplication getInstance() {
 		return INSTANCE;
 	}
+	
+	public static boolean isDebugBuild() {
+		return false;
+	}
 }

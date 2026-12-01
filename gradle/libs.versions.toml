@@ -6,6 +6,7 @@ appcompat = "1.8.0"
 appcompact-document-file = "1.1.0"
 appcompact-lifecycle = "2.11.1"
 appcompact-biometric = "1.1.0"
+androidx-preference = "1.2.1"
 desugarJdkLibs = "2.1.5"
 ytdlp-wrapper = "0.18.1"
 mp4-iso-parser = "1.1.22"
@@ -30,6 +31,7 @@ androidx-cardview = { module = "androidx.cardview:cardview", version.ref = "appc
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "appcompact-recyclerview" }
 androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version.ref = "appcompact-document-file" }
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "appcompact-biometric" }
+androidx-preference = { group = "androidx.preference", name = "preference", version.ref = "androidx-preference" }
 androidx-lifecycle-livedata = { module = "androidx.lifecycle:lifecycle-livedata", version.ref = "appcompact-lifecycle" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "appcompact-lifecycle" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "appcompact-lifecycle" }

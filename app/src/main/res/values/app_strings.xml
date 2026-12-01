@@ -10,4 +10,5 @@
 	<string name="okay_close_it">Okay, Close It</string>
 	<string name="sample_text_message">Sample Text Message</string>
 	<string name="something_went_wrong">Something Went Wrong, Please Try Again Later.</string>
+	<string name="sharing_media_file">Sharing Media File…</string>
 </resources>

@@ -147,6 +147,5 @@ dependencies {
 	implementation(libs.androidx.lifecycle.process)
 	implementation(libs.androidx.lifecycle.viewmodel)
 	implementation(libs.expandable.selection.view)
-	
 	implementation(libs.androidx.core.ktx)
 }

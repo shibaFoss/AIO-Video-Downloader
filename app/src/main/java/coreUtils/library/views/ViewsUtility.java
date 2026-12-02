@@ -58,10 +58,11 @@ import coreUtils.library.storage.FileStorageUtility;
 import coreUtils.library.strings.StringHelper;
 
 public final class ViewsUtility {
-	private static final LoggerUtils logger = LoggerUtils.from(TextViewsUtils.class);
+	private static final LoggerUtils logger = LoggerUtils.from(ViewsUtility.class);
 	
 	private ViewsUtility() {}
 	
+	@Nullable
 	private static BaseApplication getBaseApplication() {
 		return BaseApplication.getInstance();
 	}
@@ -216,20 +217,26 @@ public final class ViewsUtility {
 	
 	public static void tintDrawableWithPrimaryColor(@Nullable Drawable targetDrawable) {
 		if (targetDrawable == null) return;
-		int tintColor = getColor(getBaseApplication(), R.color.color_primary);
+		BaseApplication app = getBaseApplication();
+		if (app == null) return;
+		int tintColor = getColor(app, R.color.color_primary);
 		DrawableCompat.setTint(targetDrawable, tintColor);
 	}
 	
 	public static void tintDrawableWithSecondaryColor(@Nullable Drawable targetDrawable) {
 		if (targetDrawable == null) return;
-		int tintColor = getColor(getBaseApplication(), R.color.color_secondary);
+		BaseApplication app = getBaseApplication();
+		if (app == null) return;
+		int tintColor = getColor(app, R.color.color_secondary);
 		DrawableCompat.setTint(targetDrawable, tintColor);
 	}
 	
 	public static void tintDrawableWithProvidedColor(@Nullable Drawable targetDrawable,
 	                                                 int colorResId) {
 		if (targetDrawable == null) return;
-		int tintColor = getColor(getBaseApplication(), colorResId);
+		BaseApplication app = getBaseApplication();
+		if (app == null) return;
+		int tintColor = getColor(app, colorResId);
 		DrawableCompat.setTint(targetDrawable, tintColor);
 	}
 	
@@ -260,7 +267,8 @@ public final class ViewsUtility {
 					.setDuration(animTimeout)
 					.withEndAction(() ->
 						targetView.setVisibility(View.GONE)
-					);
+					)
+					.start();
 				
 			} else {
 				
@@ -269,7 +277,8 @@ public final class ViewsUtility {
 				
 				targetView.animate()
 					.alpha(1f)
-					.setDuration(animTimeout);
+					.setDuration(animTimeout)
+					.start();
 			}
 			
 		} else {
@@ -349,7 +358,8 @@ public final class ViewsUtility {
 				if (visibility != View.VISIBLE) {
 					targetView.setVisibility(visibility);
 				}
-			});
+			})
+			.start();
 	}
 	
 	public static void animateFadInOutAnim(@Nullable View targetView) {
@@ -387,7 +397,11 @@ public final class ViewsUtility {
 			@Override
 			public void onAnimationEnd(Animation animation) {
 				if (onAnimationEnd != null) {
-					onAnimationEnd.run();
+					try {
+						onAnimationEnd.run();
+					} catch (RuntimeException error) {
+						logger.error("Error in animation end callback", error);
+					}
 				}
 			}
 			
@@ -586,8 +600,9 @@ public final class ViewsUtility {
 			return false;
 		}
 		
-		PackageManager packageManager =
-			getBaseApplication().getPackageManager();
+		BaseApplication app = getBaseApplication();
+		if (app == null) return false;
+		PackageManager packageManager = app.getPackageManager();
 		
 		try {
 			int getMetaData = PackageManager.GET_META_DATA;
@@ -675,34 +690,39 @@ public final class ViewsUtility {
 	public static boolean isBlackThumbnail(@NotNull File targetImageFile) {
 		if (!targetImageFile.exists()) return false;
 		
-		BitmapFactory.Options options = new BitmapFactory.Options();
-		options.inJustDecodeBounds = true;
-		String imagePath = targetImageFile.getAbsolutePath();
-		BitmapFactory.decodeFile(imagePath, options);
-		
-		int maxSize = 64;
-		int maxDimension = Math.max(options.outWidth, options.outHeight);
-		int scale = Math.max(1, maxDimension / maxSize);
-		
-		BitmapFactory.Options decodeOptions = new BitmapFactory.Options();
-		decodeOptions.inSampleSize = scale;
-		
-		Bitmap bitmap = BitmapFactory.decodeFile(imagePath, decodeOptions);
-		
-		if (bitmap == null) return false;
-		
 		try {
-			for (int x = 0; x < bitmap.getWidth(); x++) {
-				for (int y = 0; y < bitmap.getHeight(); y++) {
-					if (bitmap.getPixel(x, y) != Color.BLACK) {
-						return false;
+			BitmapFactory.Options options = new BitmapFactory.Options();
+			options.inJustDecodeBounds = true;
+			String imagePath = targetImageFile.getAbsolutePath();
+			BitmapFactory.decodeFile(imagePath, options);
+			
+			int maxSize = 64;
+			int maxDimension = Math.max(options.outWidth, options.outHeight);
+			int scale = Math.max(1, maxDimension / maxSize);
+			
+			BitmapFactory.Options decodeOptions = new BitmapFactory.Options();
+			decodeOptions.inSampleSize = scale;
+			
+			Bitmap bitmap = BitmapFactory.decodeFile(imagePath, decodeOptions);
+			
+			if (bitmap == null) return false;
+			
+			try {
+				for (int x = 0; x < bitmap.getWidth(); x++) {
+					for (int y = 0; y < bitmap.getHeight(); y++) {
+						if (bitmap.getPixel(x, y) != Color.BLACK) {
+							return false;
+						}
 					}
 				}
+				
+				return true;
+			} finally {
+				bitmap.recycle();
 			}
-			
-			return true;
-		} finally {
-			bitmap.recycle();
+		} catch (Exception error) {
+			logger.error("Error checking black thumbnail", error);
+			return false;
 		}
 	}
 	
@@ -788,8 +808,8 @@ public final class ViewsUtility {
 		float aspectRatio = (float)
 			targetBitmap.getHeight() / targetBitmap.getWidth();
 		
-		int targetHeight = (int)
-			(requiredThumbWidth * aspectRatio);
+		int targetHeight = Math.max(1, (int)
+			(requiredThumbWidth * aspectRatio));
 		
 		if (targetBitmap.getWidth() == requiredThumbWidth
 			&& targetBitmap.getHeight() == targetHeight) {

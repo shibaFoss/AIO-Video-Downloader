@@ -35,7 +35,7 @@ public final class TextViewsUtils {
 			new SpannableStringBuilder(originalText);
 		
 		BreakIterator boundaryIterator =
-			BreakIterator.getCharacterInstance(Locale.getDefault());
+			BreakIterator.getCharacterInstance(Locale.ROOT);
 		boundaryIterator.setText(originalText);
 		
 		int currentStart = boundaryIterator.first();
@@ -86,6 +86,7 @@ public final class TextViewsUtils {
 				(Spannable) normalizeTallSymbols(originalText, reductionFactor))
 			.withResultTask(spannable -> {
 				if (textView.getText().toString().equals(originalText)) {
+					textView.setText(spannable);
 					if (onDone != null) {
 						onDone.onDone(spannable);
 					}
@@ -104,7 +105,10 @@ public final class TextViewsUtils {
 		Spannable spannable = (Spannable) text;
 		int exclusive = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE;
 		GradientSpan gradientSpan = new GradientSpan(startColor, endColor);
-		spannable.setSpan(gradientSpan, startIndex, endIndex, exclusive);
+		int length = spannable.length();
+		int safeStart = Math.max(0, Math.min(startIndex, length));
+		int safeEnd = Math.max(safeStart, Math.min(endIndex, length));
+		spannable.setSpan(gradientSpan, safeStart, safeEnd, exclusive);
 		textView.setText(spannable);
 	}
 	

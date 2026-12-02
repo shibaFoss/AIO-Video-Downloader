@@ -18,6 +18,9 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — `ViewsUtility`+`TextViewsUtils`** (`log/2026-12-02-views-fixes.md`)
+  — `.scratch/views/issues/01..10`; logger tag; `normalizeTallSymbols` `setText`; null; `scaleBitmap`
+  `Math.max(1)`; `.start()`; `isBlackThumbnail`; `fadeOutView`; `applyGradientSpan`; `Locale.ROOT`.
 - **2026-12-02 — `ClipboardHelper`+`StringHelper`** (`log/2026-12-02-strings-clipboard-fixes.md`)
   — `.scratch/strings-clipboard/issues/01..10`; listener orphan+weak key; `getPrimaryClip`
   snapshot+`try/catch`; null guards; `getInstance` null; `SecureRandom`; Unicode reverse/capitalize;
@@ -57,12 +60,8 @@ Newest first. Full entries in `docs/memory/log/`.
   `BaseApplication` null guards, `URLDomains` immutable `List`), adopted
   `LogSanitizer.redactUrl` (updated `conventions.md` & `traps.md`), build passing (`7354924`).
 - **2026-12-02 — `ThreadTask` audit + fixes** (`log/2026-12-02-threadtask-audit-and-fix.md`)
-  — audited `ThreadTask.java` and fixed per-run state isolation (`RunState` + `stateLock`),
-  `Throwable` error delivery (closes open item 10), main-thread `Lifecycle` attach/detach with
-  `DESTROYED` guard, cached `ThreadPoolExecutor` (`SynchronousQueue`), and cancellation/timeout
-  handling in `*AndWait` helpers. Debug build verified passing.
-- **2026-12-02 — media class audits + fixes** (`log/2026-12-02-media-class-audits.md`)
-
+  — `RunState`+`stateLock`, `Throwable`, lifecycle, `SynchronousQueue`, cancellation/timeout. 
+  
 ## Open items
 
 Each is an observation read from disk, not a conclusion. Resolve by running something.
@@ -91,10 +90,10 @@ Each is an observation read from disk, not a conclusion. Resolve by running some
    each file's first indented line — that rule is what the two numbers mean. `conventions.md`
    says match the file, but no canonical choice has been made, so new files will drift either
    way. *Evidence: per-file count of the first indented line.*
-9. **The `views/` audit report was never written to disk** — only its conclusions in the
-   session. Four findings were re-verified still present (mislabelled logger tag, slide
-   style used by `enableFadeInAnimation`, unused `anchorLocation[0]`, `normalizeTallSymbols`
-   never applying its result); five need a user decision. *Evidence: re-grep this session.*
+9. **The `views/` audit report was never written to disk** — conclusions in sessions +
+   `.scratch/views/issues`. Mislabelled logger tag + `normalizeTallSymbols` not applying result
+   **fixed** (2026-12-02). Still open: slide style `enableFadeInAnimation`, `anchorLocation[0]`,
+   5 decisions. *Evidence: re-grep.*
 
 Carry these forward until they are resolved; delete a number when it is closed, and add
 the resolution to the `facts/` file it belongs to.

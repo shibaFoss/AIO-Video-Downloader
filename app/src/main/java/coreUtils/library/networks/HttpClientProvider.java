@@ -17,6 +17,7 @@ public final class HttpClientProvider {
 
   private HttpClientProvider() {}
 
+  @NonNull
   public static OkHttpClient getOkHttpClient(int connectTimeout, int readTimeout) {
     if (okHttpClient == null) {
       synchronized (HttpClientProvider.class) {
@@ -39,11 +40,12 @@ public final class HttpClientProvider {
     int finalConnectTimeout = Math.max(connectTimeout, 1);
     int finalReadTimeout = Math.max(readTimeout, 1);
 
-    if (okHttpClient.connectTimeoutMillis() != (long) finalConnectTimeout * 1000 ||
-        okHttpClient.readTimeoutMillis() != (long) finalReadTimeout * 1000) {
+    if (okHttpClient.connectTimeoutMillis() != TimeUnit.SECONDS.toMillis(finalConnectTimeout) ||
+        okHttpClient.readTimeoutMillis() != TimeUnit.SECONDS.toMillis(finalReadTimeout)) {
       return okHttpClient.newBuilder()
           .connectTimeout(finalConnectTimeout, TimeUnit.SECONDS)
           .readTimeout(finalReadTimeout, TimeUnit.SECONDS)
+          .writeTimeout(finalReadTimeout, TimeUnit.SECONDS)
           .build();
     }
 

@@ -54,14 +54,16 @@ Keep rules go in **`app/src/main/keepRules/rules.keep`** — AGP collects every 
 `src/main/keepRules` and passes them to R8 automatically. That file already exists and is
 seeded with the AGP template comment.
 
-## 4. `LogSanitizer` is written and unused — **live**
+## 4. `LogSanitizer` is only partially adopted — **live**
 
 **Cost: silent leakage of tokens and signatures into logs.**
 
-`LogSanitizer` exposes `redactUrl`, `redactHeaders`, `redactMessage`, `isSensitiveHeaderName`
-— and has **zero callers**. Any new logging of a URL, header map or message that could carry
-a credential must route through it. The class existing is not the same as the rule being
-applied; check callers, not just existence.
+`LogSanitizer` exposes `redactUrl`, `redactHeaders`, `redactMessage`, `isSensitiveHeaderName`.
+As of 2026-12-02, only `NetworkUtils` and `URLUtility` call `redactUrl`, while
+`redactHeaders`, `redactMessage`, and `isSensitiveHeaderName` still have **zero callers**. Any
+new logging of a URL, header map or message that could carry a credential must route through
+it. The class existing is not the same as the rule being applied; check callers, not just
+existence.
 
 ## 5. `./gradlew :app:tasks` hides tasks — **live**
 

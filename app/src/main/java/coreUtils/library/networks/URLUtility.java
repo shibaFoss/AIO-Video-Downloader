@@ -8,31 +8,30 @@ import android.util.Patterns;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.jetbrains.annotations.NotNull;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
-import java.net.URLConnection;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import coreUtils.library.process.LogSanitizer;
 import coreUtils.library.process.LoggerUtils;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 public final class URLUtility {
 
@@ -53,82 +52,128 @@ public final class URLUtility {
       "text/html,application/xhtml+xml,application/xml;q=0.9," +
           "image/webp,image/apng,image/avif,image/jpeg,image/png,image/gif,image/svg+xml,image/*," +
           "*/*;q=0.8";
+
   private static final LoggerUtils logger = LoggerUtils.from(URLUtility.class);
+  private static final int DEFAULT_CONNECT_TIMEOUT_MS = 5000;
+  private static final int DEFAULT_READ_TIMEOUT_MS = 5000;
+  private static final int MAX_REDIRECTS = 5;
+  private static final Pattern DOMAIN_PATTERN = Pattern.compile(
+      "^(?=.{1,253}$)([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}$");
+  private static final Pattern EMAIL_LOCAL_PATTERN =
+      Pattern.compile("^[A-Za-z0-9._%+-]+$");
+  private static final Pattern SCHEME_AND_WWW_PATTERN =
+      Pattern.compile("(?i)^(https?://)?(www\\.)?");
+  private static final Pattern HOST_WWW_PATTERN =
+      Pattern.compile("(?i)^((?:https?://)?)www\\.");
+
+  private URLUtility() {}
 
   public static boolean isValidURL(@Nullable String url) {
-    if (url == null || url.isEmpty()) return false;
+    if (url == null || url.trim().isEmpty()) return false;
     try {
-      new URL(url);
-      return true;
-    } catch (Throwable error) {
+      URL parsed = new URL(url);
+      URI uri = parsed.toURI();
+      return uri.getScheme() != null
+          && parsed.getHost() != null
+          && !parsed.getHost().isEmpty();
+    } catch (Exception error) {
       return false;
     }
   }
 
   @Nullable
   public static String getFileNameFromURL(@NonNull String urlString) {
+    if (urlString == null || urlString.isEmpty()) return null;
     try {
       URL url = new URL(urlString);
       String filePath = url.getPath();
       int lastSlashIndex = filePath.lastIndexOf('/');
       if (lastSlashIndex == -1) return filePath;
-      else return filePath.substring(lastSlashIndex + 1);
+      return filePath.substring(lastSlashIndex + 1);
     } catch (Exception error) {
-      logger.error("Error found while getting file name from url:", error);
+      logger.error("Error getting file name from url: " +
+          LogSanitizer.redactUrl(urlString), error);
       return null;
     }
   }
 
-  public static boolean isValidDomain(String domain) {
-    String domainRegex = "^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$";
-    return domain.matches(domainRegex);
+  public static boolean isValidDomain(@Nullable String domain) {
+    if (domain == null || domain.isEmpty()) return false;
+    return DOMAIN_PATTERN.matcher(domain).matches();
   }
 
   @Nullable
   public static String ensureHttps(@NonNull String url) {
-    if (!isValidDomain(url)) return null;
-    String nakedDomain = url.replaceFirst("^(https?://)?(www\\.)?", "");
-    if (!nakedDomain.startsWith("https://")) {
-      nakedDomain = "https://" + nakedDomain;
+    if (url == null) return null;
+    String trimmed = url.trim();
+    if (trimmed.isEmpty()) return null;
+    int schemeIndex = trimmed.indexOf("://");
+    if (schemeIndex >= 0) {
+      String scheme = trimmed.substring(0, schemeIndex).toLowerCase(Locale.ROOT);
+      if (!"http".equals(scheme) && !"https".equals(scheme)) return null;
     }
-    return nakedDomain;
+    String naked = SCHEME_AND_WWW_PATTERN.matcher(trimmed).replaceFirst("");
+    int hostEnd = naked.length();
+    for (int i = 0; i < naked.length(); i++) {
+      char c = naked.charAt(i);
+      if (c == '/' || c == '?' || c == '#' || c == ':') {
+        hostEnd = i;
+        break;
+      }
+    }
+    String host = naked.substring(0, hostEnd);
+    if (!isValidDomain(host)) return null;
+    return "https://" + naked;
   }
 
   public static boolean isUrlAccessible(@NonNull String urlString) {
+    if (!isValidURL(urlString)) return false;
+    HttpURLConnection connection = null;
     try {
-      URLConnection urlConnection = new URL(urlString).openConnection();
-      HttpURLConnection connection = (HttpURLConnection) urlConnection;
-      connection.setRequestMethod(HEAD);
+      connection = openConnection(urlString, HEAD,
+          DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_READ_TIMEOUT_MS);
       int responseCode = connection.getResponseCode();
-      return responseCode == HttpURLConnection.HTTP_OK;
-    } catch (Throwable error) {
-      logger.error("Error checking url accessibility:", error);
+      return responseCode >= HttpURLConnection.HTTP_OK && responseCode < 400;
+    } catch (Exception error) {
+      logger.error("Error checking url accessibility: " +
+          LogSanitizer.redactUrl(urlString), error);
       return false;
+    } finally {
+      if (connection != null) {
+        connection.disconnect();
+      }
     }
   }
 
   @NonNull
   public static String[] extractLinks(@NonNull String text) {
+    if (text == null || text.isEmpty()) return new String[0];
     List<String> links = new ArrayList<>();
-    Pattern pattern = Patterns.WEB_URL;
-    Matcher matcher = pattern.matcher(text);
+    Matcher matcher = Patterns.WEB_URL.matcher(text);
     while (matcher.find()) {
-      String url = matcher.group();
-      links.add(url);
+      links.add(matcher.group());
     }
     return links.toArray(new String[0]);
   }
 
   public static long getFileSizeFromUrl(@NonNull URL url) {
+    if (url == null) return -1L;
     HttpURLConnection connection = null;
     try {
       connection = (HttpURLConnection) url.openConnection();
       connection.setRequestMethod(HEAD);
+      connection.setConnectTimeout(DEFAULT_CONNECT_TIMEOUT_MS);
+      connection.setReadTimeout(DEFAULT_READ_TIMEOUT_MS);
       connection.connect();
-      return connection.getContentLength();
+      int code = connection.getResponseCode();
+      if (code < HttpURLConnection.HTTP_OK || code >= HttpURLConnection.HTTP_MULT_CHOICE) {
+        return -1L;
+      }
+      return connection.getContentLengthLong();
     } catch (IOException error) {
-      logger.error("Error found while getting file size form url:", error);
-      return -1;
+      logger.error("Error getting file size from url: " +
+          LogSanitizer.redactUrl(url.toString()), error);
+      return -1L;
     } finally {
       if (connection != null) {
         connection.disconnect();
@@ -137,97 +182,118 @@ public final class URLUtility {
   }
 
   public static long getFileSizeFromURL_OkHttp(@NonNull URL url) {
-    try {
-      OkHttpClient client = new OkHttpClient.Builder()
-          .followRedirects(true).followSslRedirects(true).build();
-
-      Request request = new Request.Builder().url(url).head().build();
-      try (Response response = client.newCall(request).execute()) {
-        if (response.isSuccessful()) {
-          String contentLength = response.header(CONTENT_LENGTH);
-          if (contentLength != null) return Long.parseLong(contentLength);
-          else throw new IOException("Content-Length header is missing");
-        } else {
-          throw new IOException("Failed to fetch file size: " +
-              response.message());
-        }
-      }
-    } catch (Exception error) {
-      logger.error("Error getting file name from url:", error);
-      return -1;
-    }
+    if (url == null) return -1L;
+    OkHttpClient client = HttpClientProvider.getOkHttpClient(15, 20);
+    return fetchFileSize(client, url.toString());
   }
 
   public static boolean supportsMultipartDownload(
       @NonNull String fileUrl) throws IOException {
-    URLConnection urlConnection = new URL(fileUrl).openConnection();
-    HttpURLConnection connection = (HttpURLConnection) urlConnection;
-    connection.setRequestMethod(HEAD);
-    connection.connect();
-
-    boolean supportsMultipart = false;
-    String acceptRanges = connection.getHeaderField(ACCEPT_RANGES);
-    if (acceptRanges != null && acceptRanges.equals(BYTES)) {
-      supportsMultipart = true;
+    if (fileUrl == null || fileUrl.isEmpty()) return false;
+    HttpURLConnection connection = null;
+    try {
+      connection = openConnection(fileUrl, HEAD,
+          DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_READ_TIMEOUT_MS);
+      int code = connection.getResponseCode();
+      if (code < HttpURLConnection.HTTP_OK || code >= HttpURLConnection.HTTP_MULT_CHOICE) {
+        return false;
+      }
+      String acceptRanges = connection.getHeaderField(ACCEPT_RANGES);
+      return acceptRanges != null && BYTES.equalsIgnoreCase(acceptRanges.trim());
+    } finally {
+      if (connection != null) {
+        connection.disconnect();
+      }
     }
-
-    connection.disconnect();
-    return supportsMultipart;
   }
 
   public static boolean supportsResumableDownload(
       @NonNull String fileUrl) throws IOException {
-    URLConnection urlConnection = new URL(fileUrl).openConnection();
-    HttpURLConnection connection = (HttpURLConnection) urlConnection;
-    connection.setRequestMethod(HEAD);
-    connection.connect();
-
-    boolean supportsResume = false;
-    String acceptRanges = connection.getHeaderField(ACCEPT_RANGES);
-    String eTag = connection.getHeaderField(E_TAG);
-    String lastModified = connection.getHeaderField(LAST_MODIFIED);
-    if ((acceptRanges != null && acceptRanges.equals(BYTES)) ||
-        eTag != null || lastModified != null) {
-      supportsResume = true;
+    if (fileUrl == null || fileUrl.isEmpty()) return false;
+    HttpURLConnection connection = null;
+    try {
+      connection = openConnection(fileUrl, HEAD,
+          DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_READ_TIMEOUT_MS);
+      int code = connection.getResponseCode();
+      if (code < HttpURLConnection.HTTP_OK || code >= HttpURLConnection.HTTP_MULT_CHOICE) {
+        return false;
+      }
+      String acceptRanges = connection.getHeaderField(ACCEPT_RANGES);
+      String eTag = connection.getHeaderField(E_TAG);
+      String lastModified = connection.getHeaderField(LAST_MODIFIED);
+      return (acceptRanges != null && BYTES.equalsIgnoreCase(acceptRanges.trim()))
+          || eTag != null
+          || lastModified != null;
+    } finally {
+      if (connection != null) {
+        connection.disconnect();
+      }
     }
-
-    connection.disconnect();
-    return supportsResume;
   }
 
   @NonNull
   public static String normalizeUrl(@NonNull String url) {
-    if (!url.endsWith("/") && url.contains("."))
-      return url.replaceAll("/$", "") + "/";
-    return url;
+    if (url == null || url.isEmpty()) return "";
+    try {
+      URI uri = new URI(url);
+      if (uri.getScheme() == null || uri.getHost() == null) return url;
+      String path = uri.getRawPath();
+      if ((path == null || path.isEmpty())
+          && uri.getRawQuery() == null
+          && uri.getRawFragment() == null
+          && !url.endsWith("/")) {
+        return url + "/";
+      }
+      return url;
+    } catch (Exception error) {
+      return url;
+    }
   }
 
   @NonNull
   public static String extractDomainName(@NonNull String url) {
+    if (url == null || url.isEmpty()) return "";
     try {
-      URL parsedUrl = new URL(url);
-      return parsedUrl.getHost();
-    } catch (Throwable error) {
-      logger.error("Error found while extracting domain name:", error);
+      String host = new URL(url).getHost();
+      return host != null ? host : "";
+    } catch (Exception error) {
+      logger.error("Error extracting domain name from url: " +
+          LogSanitizer.redactUrl(url), error);
       return "";
     }
   }
 
   @NonNull
-  public static String appendPath(@NonNull String baseUrl,
-                                  @NonNull String path) {
-    if (!baseUrl.endsWith("/") && !path.startsWith("/")) baseUrl += "/";
+  public static String appendPath(@NonNull String baseUrl, @NonNull String path) {
+    if (baseUrl == null) return path != null ? path : "";
+    if (path == null || path.isEmpty()) return baseUrl;
+    if (baseUrl.endsWith("/") && path.startsWith("/")) {
+      return baseUrl + path.substring(1);
+    }
+    if (!baseUrl.endsWith("/") && !path.startsWith("/")) {
+      return baseUrl + "/" + path;
+    }
     return baseUrl + path;
   }
 
   @NonNull
   public static String removeQueryParams(@NonNull String url) {
+    if (url == null || url.isEmpty()) return "";
     try {
-      URL parsedUrl = new URL(url);
-      return parsedUrl.getProtocol() + "://" +
-          parsedUrl.getHost() + parsedUrl.getPath();
-    } catch (Throwable error) {
-      logger.error("Error found while removing query name from url:", error);
+      URI uri = new URI(url);
+      if (uri.getScheme() == null || uri.getHost() == null) return url;
+      StringBuilder rebuilt = new StringBuilder();
+      rebuilt.append(uri.getScheme()).append("://").append(uri.getHost());
+      if (uri.getPort() != -1) {
+        rebuilt.append(':').append(uri.getPort());
+      }
+      if (uri.getRawPath() != null) {
+        rebuilt.append(uri.getRawPath());
+      }
+      return rebuilt.toString();
+    } catch (Exception error) {
+      logger.error("Error removing query params from url: " +
+          LogSanitizer.redactUrl(url), error);
       return "";
     }
   }
@@ -235,22 +301,30 @@ public final class URLUtility {
   @NonNull
   public static String addQueryParam(@NonNull String url, @NonNull String param,
                                      @NonNull String value, boolean encode) {
+    if (url == null || param == null || value == null) {
+      return url != null ? url : "";
+    }
     try {
-      URL baseUrl = new URL(url);
-      StringBuilder newUrl = new StringBuilder(baseUrl.toString());
+      int hashIndex = url.indexOf('#');
+      String basePart = hashIndex >= 0 ? url.substring(0, hashIndex) : url;
+      String fragmentPart = hashIndex >= 0 ? url.substring(hashIndex) : "";
+      new URL(basePart);
 
-      if (baseUrl.getQuery() == null) newUrl.append('?');
-      else newUrl.append('&');
+      StringBuilder newUrl = new StringBuilder(basePart);
+      if (!basePart.contains("?")) {
+        newUrl.append('?');
+      } else if (!basePart.endsWith("?") && !basePart.endsWith("&")) {
+        newUrl.append('&');
+      }
 
-      newUrl.append(param);
+      newUrl.append(encode ? encodeURL(param) : param);
       newUrl.append('=');
-
-      if (encode) {
-        newUrl.append(URLEncoder.encode(value, StandardCharsets.UTF_8.name()));
-      } else newUrl.append(value);
+      newUrl.append(encode ? encodeURL(value) : value);
+      newUrl.append(fragmentPart);
       return newUrl.toString();
-    } catch (Throwable error) {
-      logger.error("Error found while adding query parameters to url:", error);
+    } catch (Exception error) {
+      logger.error("Error adding query parameters to url: " +
+          LogSanitizer.redactUrl(url), error);
       return url;
     }
   }
@@ -258,6 +332,7 @@ public final class URLUtility {
   @NonNull
   public static List<String> generatePossibleURLs(@NonNull String baseUrl) {
     List<String> possibleURLs = new ArrayList<>();
+    if (baseUrl == null) return possibleURLs;
     for (String domainEnd : URLDomains.TOP_LEVEL_DOMAINS) {
       possibleURLs.add(baseUrl + domainEnd);
     }
@@ -266,40 +341,69 @@ public final class URLUtility {
 
   @Nullable
   public static String getOriginalURL(@NonNull String fileURL) {
+    if (fileURL == null || fileURL.isEmpty()) return null;
     try {
-      URLConnection urlConnection = new URL(fileURL).openConnection();
-      HttpURLConnection connection = (HttpURLConnection) urlConnection;
-      connection.setInstanceFollowRedirects(false);
-      int responseCode = connection.getResponseCode();
-      if (responseCode == HttpURLConnection.HTTP_MOVED_PERM ||
-          responseCode == HttpURLConnection.HTTP_MOVED_TEMP ||
-          responseCode == HttpURLConnection.HTTP_SEE_OTHER ||
-          responseCode == HttpURLConnection.HTTP_CREATED) {
-        return connection.getHeaderField("Location");
-      }
-      return null;
-    } catch (Exception error) {
-      logger.error("Error found while getting original url:", error);
+      return resolveRedirectChain(fileURL, false);
+    } catch (IOException error) {
+      logger.error("Error getting original url: " +
+          LogSanitizer.redactUrl(fileURL), error);
       return null;
     }
   }
 
   @Nullable
+  static String resolveRedirectChain(@NonNull String fileURL,
+                                     boolean returnInputWhenUnredirected) throws IOException {
+    String current = fileURL;
+    boolean redirected = false;
+    for (int hop = 0; hop < MAX_REDIRECTS; hop++) {
+      HttpURLConnection connection = null;
+      try {
+        connection = openConnection(current, HEAD,
+            DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_READ_TIMEOUT_MS);
+        connection.setInstanceFollowRedirects(false);
+        int responseCode = connection.getResponseCode();
+        if (responseCode >= 300 && responseCode < 400) {
+          String location = connection.getHeaderField("Location");
+          if (location == null || location.isEmpty()) {
+            break;
+          }
+          current = new URL(new URL(current), location).toString();
+          redirected = true;
+        } else {
+          break;
+        }
+      } finally {
+        if (connection != null) {
+          connection.disconnect();
+        }
+      }
+    }
+    if (redirected) return current;
+    return returnInputWhenUnredirected ? fileURL : null;
+  }
+
+  @Nullable
   public static String fetchContentDispositionHeader(@NonNull String url) {
+    if (!isValidURL(url)) return null;
     HttpURLConnection connection = null;
     try {
-      URL urlObj = new URL(url);
-      connection = (HttpURLConnection) urlObj.openConnection();
-      connection.setRequestMethod("GET");
-
+      connection = openConnection(url, HEAD,
+          DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_READ_TIMEOUT_MS);
       int responseCode = connection.getResponseCode();
-      if (responseCode == HttpURLConnection.HTTP_OK) {
-        String contentDisposition =
-            connection.getHeaderField(CONTENT_DISPOSITION);
-        if (contentDisposition != null) return contentDisposition;
+      if (responseCode == HttpURLConnection.HTTP_BAD_METHOD) {
+        connection.disconnect();
+        connection = openConnection(url, "GET",
+            DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_READ_TIMEOUT_MS);
+        responseCode = connection.getResponseCode();
+      }
+      if (responseCode >= HttpURLConnection.HTTP_OK
+          && responseCode < HttpURLConnection.HTTP_MULT_CHOICE) {
+        return connection.getHeaderField(CONTENT_DISPOSITION);
       }
     } catch (IOException error) {
-      logger.error("Error fetching content disposition header:", error);
+      logger.error("Error fetching content disposition header for " +
+          LogSanitizer.redactUrl(url), error);
     } finally {
       if (connection != null) {
         connection.disconnect();
@@ -310,262 +414,317 @@ public final class URLUtility {
 
   @NonNull
   public static String encodeURL(@NonNull String url) {
+    if (url == null) return "";
     try {
-	    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-		    return URLEncoder.encode(url, UTF_8);
-	    } else {
-        return URLEncoder.encode(url, UTF_8.name());
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        return URLEncoder.encode(url, UTF_8);
       }
+      return URLEncoder.encode(url, UTF_8.name());
     } catch (Exception error) {
-      logger.error("Error found while encoding an url:", error);
+      logger.error("Error encoding url", error);
       return "";
     }
   }
 
   @NonNull
   public static String decodeURL(@NonNull String url) {
+    if (url == null) return "";
     try {
-	    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-		    return URLDecoder.decode(url, UTF_8);
-	    } else {
-		    return URLDecoder.decode(url, UTF_8.name());
-	    }
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        return URLDecoder.decode(url, UTF_8);
+      }
+      return URLDecoder.decode(url, UTF_8.name());
     } catch (Exception error) {
-      logger.error("Error found while decoding an url:", error);
+      logger.error("Error decoding url", error);
       return "";
     }
   }
 
-  public static String extractHostUrl(String urlString) {
+  @NonNull
+  public static String extractHostUrl(@Nullable String urlString) {
+    if (urlString == null || urlString.trim().isEmpty()) return "";
     try {
       URI uri = new URI(urlString);
-      return uri.getScheme() + "://" + uri.getHost();
+      String scheme = uri.getScheme();
+      String host = uri.getHost();
+      if (scheme == null || host == null || host.isEmpty()) return "";
+      if (uri.getPort() != -1) {
+        return scheme + "://" + host + ":" + uri.getPort();
+      }
+      return scheme + "://" + host;
     } catch (Exception error) {
-      logger.error("Error extracting host domain from url:", error);
+      logger.error("Error extracting host domain from url: " +
+          LogSanitizer.redactUrl(urlString), error);
       return "";
     }
   }
 
-  public static boolean isHostOnly(String url) {
+  public static boolean isHostOnly(@Nullable String url) {
+    if (url == null || url.trim().isEmpty()) return false;
     try {
       URL parsedUrl = new URL(url);
+      if (parsedUrl.getHost() == null || parsedUrl.getHost().isEmpty()) return false;
       String path = parsedUrl.getPath();
-      return path == null || path.isEmpty() || "/".equals(path);
+      boolean emptyPath = path == null || path.isEmpty() || "/".equals(path);
+      return emptyPath && parsedUrl.getQuery() == null && parsedUrl.getRef() == null;
     } catch (Exception error) {
-      logger.error("Error retrieving host only domain:", error);
+      logger.error("Error checking host only domain: " +
+          LogSanitizer.redactUrl(url), error);
       return false;
     }
   }
 
-  public static boolean isValidEmail(String email) {
+  public static boolean isValidEmail(@Nullable String email) {
     if (email == null || !email.contains("@")) return false;
-    String[] parts = email.split("@");
+    String[] parts = email.split("@", -1);
     if (parts.length != 2) return false;
 
     String local = parts[0];
     String domain = parts[1];
 
-    if (local.isEmpty() || domain.isEmpty()) return false;
-    if (!domain.contains(".")) return false;
-    return local.matches("^[A-Za-z0-9._%+-]+$");
+    if (local.isEmpty() || local.startsWith(".") || local.endsWith(".")
+        || local.contains("..")) {
+      return false;
+    }
+    if (!EMAIL_LOCAL_PATTERN.matcher(local).matches()) return false;
+    return isValidDomain(domain);
   }
 
-  public static String getFaviconUrl(String websiteUrl) {
-    String standardFaviconUrl = websiteUrl + "/favicon.ico";
-    if (isFaviconAvailable(standardFaviconUrl)) return standardFaviconUrl;
-
+  @Nullable
+  public static String getFaviconUrl(@Nullable String websiteUrl) {
+    if (!isValidURL(websiteUrl)) return null;
     try {
-      Document doc = Jsoup.connect(websiteUrl).get();
+      URL baseUrl = new URL(websiteUrl);
+      String standardFaviconUrl = new URL(baseUrl, "/favicon.ico").toString();
+      if (isFaviconAvailable(standardFaviconUrl)) return standardFaviconUrl;
+
+      Document doc = Jsoup.connect(websiteUrl)
+          .timeout(DEFAULT_READ_TIMEOUT_MS)
+          .get();
+      Element head = doc.head();
+      if (head == null) return null;
       String cssQuery = "link[rel~=(icon|shortcut icon)]";
-      for (Element element : doc.head().select(cssQuery)) {
+      for (Element element : head.select(cssQuery)) {
         String href = element.attr("href");
         if (href.isEmpty()) continue;
 
-        String faviconUrl = href.startsWith("http")
-            ? href
-            : websiteUrl + "/" + href;
+        String faviconUrl = new URL(baseUrl, href).toString();
         if (isFaviconAvailable(faviconUrl)) return faviconUrl;
       }
     } catch (Exception error) {
-      logger.error(error);
+      logger.error("Error getting favicon url for " +
+          LogSanitizer.redactUrl(websiteUrl), error);
     }
 
     return null;
   }
 
-  public static boolean isFaviconAvailable(String faviconUrl) {
+  public static boolean isFaviconAvailable(@Nullable String faviconUrl) {
+    if (!isValidURL(faviconUrl)) return false;
+    HttpURLConnection connection = null;
     try {
-      URL url = new URL(faviconUrl);
-      HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-      connection.setRequestMethod("HEAD");
-      return connection.getResponseCode()
-          == HttpURLConnection.HTTP_OK;
+      connection = openConnection(faviconUrl, HEAD,
+          DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_READ_TIMEOUT_MS);
+      int responseCode = connection.getResponseCode();
+      return responseCode >= HttpURLConnection.HTTP_OK
+          && responseCode < HttpURLConnection.HTTP_MULT_CHOICE;
     } catch (Exception error) {
-      logger.error("Error found while checking favicon url:", error);
+      logger.error("Error checking favicon url: " +
+          LogSanitizer.redactUrl(faviconUrl), error);
       return false;
+    } finally {
+      if (connection != null) {
+        connection.disconnect();
+      }
     }
   }
 
-  public static long fetchFileSize(OkHttpClient httpClient, String url) {
+  public static long fetchFileSize(@NonNull OkHttpClient httpClient, @NonNull String url) {
+    if (httpClient == null || !isValidURL(url)) return -1L;
     try {
       Request request = new Request.Builder().url(url).head().build();
       try (Response response = httpClient.newCall(request).execute()) {
-        String contentLength = response.header("Content-Length");
+        if (!response.isSuccessful()) return -1L;
+        String contentLength = response.header(CONTENT_LENGTH);
         return contentLength != null ? Long.parseLong(contentLength) : -1L;
       }
     } catch (Exception error) {
-      logger.error("");
+      logger.error("Error fetching file size for " +
+          LogSanitizer.redactUrl(url), error);
       return -1L;
     }
   }
 
   public static boolean isInternetConnected() {
-    try {
-      URL url = new URL("https://www.google.com");
-      HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-      connection.setRequestMethod("GET");
-      connection.setConnectTimeout(1000);
-      connection.setReadTimeout(1000);
-      connection.connect();
-
-      return connection.getResponseCode() ==
-          HttpURLConnection.HTTP_OK;
-    } catch (Exception error) {
-      logger.error("Error found while checking internet connection:", error);
-      return false;
-    }
+    return NetworkUtils.isInternetConnected();
   }
 
-  public static String encodeSpaceAsUrlHex(String inputUrl) {
+  @Nullable
+  public static String encodeSpaceAsUrlHex(@Nullable String inputUrl) {
+    if (inputUrl == null) return null;
     return inputUrl.replace(" ", "%20");
   }
 
-  public static String getBaseDomain(@NotNull String urlString) {
+  @Nullable
+  public static String getBaseDomain(@NonNull String urlString) {
+    if (urlString == null || urlString.isEmpty()) return null;
     try {
-      String domain = new URL(urlString).getHost();
-      String[] parts = domain.split("\\.");
+      String host = new URL(urlString).getHost();
+      if (host == null || host.isEmpty()) return null;
+      if (host.endsWith(".")) {
+        host = host.substring(0, host.length() - 1);
+      }
+      if (host.isEmpty()) return null;
+
+      String lowerHost = host.toLowerCase(Locale.ROOT);
+      String matchedSuffix = null;
+      for (String suffix : URLDomains.TOP_LEVEL_DOMAINS) {
+        if (lowerHost.endsWith(suffix)
+            && (matchedSuffix == null || suffix.length() > matchedSuffix.length())) {
+          matchedSuffix = suffix;
+        }
+      }
+      if (matchedSuffix != null && host.length() > matchedSuffix.length()) {
+        String withoutSuffix = host.substring(0, host.length() - matchedSuffix.length());
+        int lastDot = withoutSuffix.lastIndexOf('.');
+        return lastDot >= 0 ? withoutSuffix.substring(lastDot + 1) : withoutSuffix;
+      }
+
+      String[] parts = host.split("\\.");
       if (parts.length > 2) return parts[parts.length - 2];
       return parts[0];
     } catch (Exception error) {
-      logger.error("Error found while getting base domain:", error);
+      logger.error("Error getting base domain for " +
+          LogSanitizer.redactUrl(urlString), error);
       return null;
     }
   }
 
   @Nullable
-  public static String getHostFromUrl(@NotNull String urlString) {
+  public static String getHostFromUrl(@NonNull String urlString) {
+    if (urlString == null || urlString.isEmpty()) return null;
     try {
-      return new URL(urlString).getHost();
+      String host = new URL(urlString).getHost();
+      return (host == null || host.isEmpty()) ? null : host;
     } catch (Exception error) {
-      logger.error(error);
+      logger.error("Error getting host from url: " +
+          LogSanitizer.redactUrl(urlString), error);
       return null;
     }
   }
 
-  public static String getGoogleFaviconUrl(@NotNull String domainUrl) {
+  @NonNull
+  public static String getGoogleFaviconUrl(@NonNull String domainUrl) {
+    if (domainUrl == null) return "";
     return "https://www.google.com/s2/favicons?domain="
-        + domainUrl + "&sz=128";
+        + encodeURL(domainUrl) + "&sz=128";
   }
 
-  public static boolean isUrlExpired(@NotNull String urlString) {
+  public static boolean isUrlExpired(@NonNull String urlString) {
+    if (!isValidURL(urlString)) return true;
+    HttpURLConnection connection = null;
     try {
-      URL url = new URL(urlString);
-      HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-      connection.setRequestMethod("HEAD");
-      connection.setConnectTimeout(5000);
-      connection.setReadTimeout(5000);
-      connection.connect();
-      return connection.getResponseCode() >= 400;
+      connection = openConnection(urlString, HEAD,
+          DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_READ_TIMEOUT_MS);
+      int code = connection.getResponseCode();
+      if (code == HttpURLConnection.HTTP_BAD_METHOD) {
+        connection.disconnect();
+        connection = openConnection(urlString, "GET",
+            DEFAULT_CONNECT_TIMEOUT_MS, DEFAULT_READ_TIMEOUT_MS);
+        connection.setRequestProperty("Range", "bytes=0-0");
+        code = connection.getResponseCode();
+      }
+      return code >= HttpURLConnection.HTTP_BAD_REQUEST;
     } catch (Exception error) {
-      logger.error("Error found while checking url expiration:", error);
+      logger.error("Error checking url expiration for " +
+          LogSanitizer.redactUrl(urlString), error);
       return true;
+    } finally {
+      if (connection != null) {
+        connection.disconnect();
+      }
     }
   }
 
-  public static String removeWwwFromUrl(@NotNull String url) {
+  @NonNull
+  public static String removeWwwFromUrl(@NonNull String url) {
+    if (url == null || url.isEmpty()) return "";
     try {
-      return url.replaceFirst("www\\.", "");
+      return HOST_WWW_PATTERN.matcher(url).replaceFirst("$1");
     } catch (Exception error) {
-      logger.error("Error found while removing www from url", error);
+      logger.error("Error removing www from url", error);
       return url;
     }
   }
 
-  public static String fetchWebPageContent(@NotNull String url,
+  @Nullable
+  public static String fetchWebPageContent(@NonNull String url,
                                            boolean retry, int numOfRetry) {
-    if (retry && numOfRetry > 0) {
-      int index = 0;
-      String htmlBody = "";
-
-      while (index < numOfRetry || htmlBody != null) {
-        htmlBody = fetchMobileWebPageContent(url);
-        if (htmlBody != null && !htmlBody.isEmpty()) return htmlBody;
-        index++;
-      }
-    }
-
-    return fetchMobileWebPageContent(url);
+    return fetchMobileWebPageContent(url, retry, numOfRetry, 30);
   }
-  
-  public static String normalizeEncodedUrl(@NotNull String url) {
+
+  @NonNull
+  public static String normalizeEncodedUrl(@NonNull String url) {
+    if (url == null || url.isEmpty()) return "";
     try {
       String unescapedUrl = url.replace("\\/", "/");
       URI uri = new URI(unescapedUrl);
-      String baseUrl = uri.getScheme()
-        + "://"
-        + uri.getHost()
-        + uri.getPath();
-      
-      String query = uri.getQuery();
-      if (query == null) return baseUrl;
-      Map<String, String> queryParams = new TreeMap<>();
-      
+      if (uri.getScheme() == null || uri.getHost() == null) return url;
+
+      StringBuilder baseUrl = new StringBuilder();
+      baseUrl.append(uri.getScheme()).append("://").append(uri.getHost());
+      if (uri.getPort() != -1) {
+        baseUrl.append(':').append(uri.getPort());
+      }
+      if (uri.getRawPath() != null) {
+        baseUrl.append(uri.getRawPath());
+      }
+
+      String query = uri.getRawQuery();
+      String fragment = uri.getRawFragment();
+      if (query == null || query.isEmpty()) {
+        return fragment != null ? baseUrl + "#" + fragment : baseUrl.toString();
+      }
+
+      Map<String, List<String>> queryParams = new TreeMap<>();
       for (String param : query.split("&")) {
-        String[] pair = param.split("=");
-        String key = urlDecode(pair[0]);
-        String value = pair.length > 1 ? urlDecode(pair[1]) : "";
-        queryParams.put(key, value);
+        if (param.isEmpty()) continue;
+        String[] pair = param.split("=", 2);
+        String key = decodeURL(pair[0]);
+        String value = pair.length > 1 ? decodeURL(pair[1]) : "";
+        queryParams.computeIfAbsent(key, ignored -> new ArrayList<>()).add(value);
       }
-      
+
       StringBuilder normalizedQuery = new StringBuilder();
-      for (Map.Entry<String, String> entry : queryParams.entrySet()) {
-        if (normalizedQuery.length() > 0) normalizedQuery.append("&");
-        normalizedQuery.append(urlEncode(entry.getKey()));
-        normalizedQuery.append("=");
-        normalizedQuery.append(urlEncode(entry.getValue()));
+      for (Map.Entry<String, List<String>> entry : queryParams.entrySet()) {
+        String encodedKey = encodeURL(entry.getKey());
+        for (String val : entry.getValue()) {
+          if (normalizedQuery.length() > 0) normalizedQuery.append('&');
+          normalizedQuery.append(encodedKey).append('=').append(encodeURL(val));
+        }
       }
-      
-      return baseUrl + "?" + normalizedQuery;
+
+      String result = normalizedQuery.length() > 0
+          ? baseUrl + "?" + normalizedQuery
+          : baseUrl.toString();
+      return fragment != null ? result + "#" + fragment : result;
     } catch (Exception error) {
-      logger.error("Error normalize url", error);
+      logger.error("Error normalizing url: " + LogSanitizer.redactUrl(url), error);
       return url;
     }
   }
-  @SuppressWarnings("deprecation")
-  private static String urlDecode(String encodedString) {
-    try {
-      return URLDecoder.decode(encodedString, StandardCharsets.UTF_8.name());
-    } catch (UnsupportedEncodingException error) {
-      throw new AssertionError("UTF-8 must be supported", error);
-    }
-  }
-  
-  private static String urlEncode(String s) {
-    try {
-      return URLEncoder.encode(s, StandardCharsets.UTF_8.name());
-    } catch (UnsupportedEncodingException error) {
-      throw new AssertionError("UTF-8 must be supported", error);
-    }
-  }
 
-  private static String fetchMobileWebPageContent(@NotNull String url) {
-    return fetchMobileWebPageContent(url, false, 0, 30);
-  }
-
-  public static String fetchMobileWebPageContent(@NotNull String url,
+  @Nullable
+  public static String fetchMobileWebPageContent(@NonNull String url,
                                                  boolean allowRetry,
                                                  int numOfRetry,
                                                  int timeoutSeconds) {
+    if (!isValidURL(url)) {
+      logger.error("Invalid URL provided to fetchMobileWebPageContent: " +
+          LogSanitizer.redactUrl(url));
+      return null;
+    }
+
     List<String> userAgents = APP_DEFAULT_MOBILE_AGENTS;
     OkHttpClient httpClient = HttpClientProvider
         .getOkHttpClient(timeoutSeconds, timeoutSeconds);
@@ -585,8 +744,9 @@ public final class URLUtility {
             .build();
 
         try (Response response = httpClient.newCall(request).execute()) {
-          if (response.isSuccessful()) {
-            String body = response.body().string();
+          ResponseBody responseBody = response.body();
+          if (response.isSuccessful() && responseBody != null) {
+            String body = responseBody.string();
             if (!body.isEmpty()) return body;
           }
         }
@@ -594,15 +754,31 @@ public final class URLUtility {
         if (allowRetry && attempt < maxAttempts - 1) {
           try {
             Thread.sleep(200L * (attempt + 1));
-          } catch (InterruptedException ignored) {}
+          } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return null;
+          }
         }
-
       } catch (Exception error) {
-        logger.error("Error fetching mobile web page content:", error);
+        logger.error("Error fetching mobile web page content for " +
+            LogSanitizer.redactUrl(url), error);
       }
     }
 
     return null;
+  }
+
+  @NonNull
+  private static HttpURLConnection openConnection(@NonNull String urlString,
+                                                  @NonNull String method,
+                                                  int connectTimeoutMs,
+                                                  int readTimeoutMs) throws IOException {
+    URL url = new URL(urlString);
+    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+    connection.setRequestMethod(method);
+    connection.setConnectTimeout(connectTimeoutMs);
+    connection.setReadTimeout(readTimeoutMs);
+    return connection;
   }
 
   public interface ResponseHandler<T> {

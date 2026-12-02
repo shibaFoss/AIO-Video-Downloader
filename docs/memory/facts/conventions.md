@@ -44,12 +44,13 @@ no `(String, Throwable)` on `debug`/`info`/`verbose`. To log a throwable at debu
 **Never call `System.out.print` or `android.util.Log.*` directly.** There are **zero**
 occurrences in the tree; `LoggerUtils` wraps `Log` and feeds `CrashLogWriter`.
 
-### Gap: `LogSanitizer` has no callers
+### Gap: `LogSanitizer` is only partially adopted
 
 `coreUtils.library.process.LogSanitizer` is fully written — `redactUrl`, `redactHeaders`,
-`redactMessage`, `isSensitiveHeaderName` are all public — and **nothing in the tree calls it**
-(only its own declaration lines match a grep). Anything carrying a token, signature or
-auth header should go through it. Not yet enforced anywhere.
+`redactMessage`, `isSensitiveHeaderName` are all public. As of 2026-12-02, `redactUrl` is
+called by `NetworkUtils` and `URLUtility`, while `redactHeaders`, `redactMessage`, and
+`isSensitiveHeaderName` still have **zero** callers. Anything carrying a token, signature or
+auth header should go through it. Not yet enforced across the rest of the tree.
 
 ## Async
 

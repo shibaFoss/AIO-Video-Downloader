@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.telephony.TelephonyManager;
 import android.webkit.MimeTypeMap;
-import android.webkit.URLUtil;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,37 +17,36 @@ import androidx.annotation.Nullable;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.net.URLConnection;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Set;
 
 import coreUtils.base.BaseApplication;
+import coreUtils.library.process.LogSanitizer;
 import coreUtils.library.process.LoggerUtils;
 
 public final class NetworkUtils {
 
   private static final LoggerUtils logger = LoggerUtils.from(NetworkUtils.class);
+  private static final int CONNECTIVITY_CONNECT_TIMEOUT_MS = 3000;
+  private static final int CONNECTIVITY_READ_TIMEOUT_MS = 5000;
 
   private NetworkUtils() {}
 
   public static boolean isInternetConnected() {
     HttpURLConnection connection = null;
-
     try {
       URL url = new URL("https://www.google.com");
       connection = (HttpURLConnection) url.openConnection();
-
-      connection.setRequestMethod("GET");
-      connection.setConnectTimeout(3000);
-      connection.setReadTimeout(5000);
+      connection.setRequestMethod("HEAD");
+      connection.setConnectTimeout(CONNECTIVITY_CONNECT_TIMEOUT_MS);
+      connection.setReadTimeout(CONNECTIVITY_READ_TIMEOUT_MS);
       connection.connect();
-
-      return connection.getResponseCode() == HttpURLConnection.HTTP_OK;
-
+      int code = connection.getResponseCode();
+      return code >= HttpURLConnection.HTTP_OK && code < HttpURLConnection.HTTP_MULT_CHOICE;
     } catch (Exception error) {
-      logger.error(error);
+      logger.error("Error checking internet connection:", error);
       return false;
-
     } finally {
       if (connection != null) {
         connection.disconnect();
@@ -58,84 +56,91 @@ public final class NetworkUtils {
 
   public static boolean isNetworkAvailable() {
     Context context = BaseApplication.getInstance();
+    if (context == null) return false;
     Object systemService = context.getSystemService(Context.CONNECTIVITY_SERVICE);
+    if (!(systemService instanceof ConnectivityManager)) return false;
     ConnectivityManager connectivityManager = (ConnectivityManager) systemService;
-    if (connectivityManager == null) return false;
     Network activeNetwork = connectivityManager.getActiveNetwork();
-    NetworkCapabilities capabilities = connectivityManager.
-        getNetworkCapabilities(activeNetwork);
-
-    return capabilities != null &&
-        (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR));
+    if (activeNetwork == null) return false;
+    NetworkCapabilities capabilities =
+        connectivityManager.getNetworkCapabilities(activeNetwork);
+    if (capabilities == null) return false;
+    if (!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+      return false;
+    }
+    return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+        || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+        || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+        || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN);
   }
 
   public static boolean isWifiEnabled() {
-    BaseApplication appContext = BaseApplication.getInstance();
+    Context appContext = BaseApplication.getInstance();
+    if (appContext == null) return false;
     Object wifiService = appContext.getSystemService(Context.WIFI_SERVICE);
-    WifiManager wifiManager = (WifiManager) wifiService;
-    return wifiManager.isWifiEnabled();
+    if (!(wifiService instanceof WifiManager)) return false;
+    return ((WifiManager) wifiService).isWifiEnabled();
   }
 
   @Nullable
   public static String getMimeTypeFromUrl(@NonNull String url) {
+    if (url == null || url.isEmpty()) return null;
     String fileExtension = MimeTypeMap.getFileExtensionFromUrl(url);
-    if (fileExtension != null) {
-      String normalizedExtension = fileExtension.toLowerCase();
-      return getSingleton().getMimeTypeFromExtension(normalizedExtension);
+    if (fileExtension == null || fileExtension.isEmpty()) {
+      String path = Uri.parse(url).getPath();
+      if (path != null) {
+        int lastSlash = path.lastIndexOf('/');
+        String fileName = lastSlash >= 0 ? path.substring(lastSlash + 1) : path;
+        int lastDot = fileName.lastIndexOf('.');
+        if (lastDot >= 0 && lastDot < fileName.length() - 1) {
+          fileExtension = fileName.substring(lastDot + 1);
+        }
+      }
     }
-    return null;
+    if (fileExtension == null || fileExtension.isEmpty()) return null;
+    return getSingleton().getMimeTypeFromExtension(fileExtension.toLowerCase(Locale.ROOT));
   }
 
+  @NonNull
   public static String getOriginalUrlFromRedirectedUrl(String fileURL) throws IOException {
-    if (fileURL == null) throw new IOException("URL is null");
-    URLConnection urlConnection = new URL(fileURL).openConnection();
-    HttpURLConnection connection = (HttpURLConnection) urlConnection;
-    connection.setInstanceFollowRedirects(false);
-    connection.connect();
-    int responseCode = connection.getResponseCode();
-    if (responseCode >= 300 && responseCode < 400) {
-      String originalUrl = connection.getHeaderField("Location");
-      if (originalUrl != null) return originalUrl;
+    if (fileURL == null || fileURL.trim().isEmpty()) {
+      throw new IOException("URL is null or empty");
     }
-    return fileURL;
+    String resolved = URLUtility.resolveRedirectChain(fileURL, true);
+    if (resolved == null) {
+      throw new IOException("Failed to resolve URL: " + LogSanitizer.redactUrl(fileURL));
+    }
+    return resolved;
   }
 
   @Nullable
   public static String getServiceProvider() {
-    BaseApplication appContext = BaseApplication.getInstance();
+    Context appContext = BaseApplication.getInstance();
+    if (appContext == null) return null;
     Object telephonyService = appContext.getSystemService(Context.TELEPHONY_SERVICE);
-    TelephonyManager manager = (TelephonyManager) telephonyService;
-    if (manager != null) return manager.getNetworkOperatorName();
-    else return null;
+    if (!(telephonyService instanceof TelephonyManager)) return null;
+    String operatorName = ((TelephonyManager) telephonyService).getNetworkOperatorName();
+    return (operatorName == null || operatorName.isEmpty()) ? null : operatorName;
   }
 
   public static boolean isUrlAccessible(@NonNull String urlString) {
-    try {
-      URLConnection urlConnection = new URL(urlString).openConnection();
-      HttpURLConnection connection = (HttpURLConnection) urlConnection;
-      connection.setRequestMethod("HEAD");
-      int responseCode = connection.getResponseCode();
-      return responseCode == HttpURLConnection.HTTP_OK;
-    } catch (Throwable error) {
-      logger.error("Error found while checking URL accessibility:", error);
-      return false;
-    }
+    return URLUtility.isUrlAccessible(urlString);
   }
 
+  @NonNull
   public static String normalizeUrl(@NonNull String url) {
-    if (!url.endsWith("/") && URLUtil.isValidUrl(url)) {
-      return url.replaceAll("/$", "") + "/";
-    }
-    return url;
+    return URLUtility.normalizeUrl(url);
   }
 
+  @NonNull
   public static String[] extractUniqueDomains(@NonNull String[] urls) {
-    List<String> uniqueDomains = new ArrayList<>();
+    if (urls == null || urls.length == 0) return new String[0];
+    Set<String> uniqueDomains = new LinkedHashSet<>();
     for (String url : urls) {
+      if (url == null || url.trim().isEmpty()) continue;
       String domain = Uri.parse(url).getHost();
-      if (domain != null && !uniqueDomains.contains(domain)) {
-        uniqueDomains.add(domain);
+      if (domain != null && !domain.isEmpty()) {
+        uniqueDomains.add(domain.toLowerCase(Locale.ROOT));
       }
     }
     return uniqueDomains.toArray(new String[0]);

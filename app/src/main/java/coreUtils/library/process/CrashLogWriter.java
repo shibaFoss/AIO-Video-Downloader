@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.text.SimpleDateFormat;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.RejectedExecutionException;
 
 public final class CrashLogWriter {
 
@@ -70,6 +71,11 @@ public final class CrashLogWriter {
   }
 
   private static synchronized PrintWriter getWriter() {
+    if (appContext == null) {
+      logger.error("No application context available for crash logs");
+      return null;
+    }
+
     if (writer == null) {
       try {
         final File storageRoot = appContext.getCacheDir();
@@ -104,22 +110,33 @@ public final class CrashLogWriter {
   }
 
   public static void record(String tag, String message) {
-    EXECUTOR.execute(() -> {
-      try {
-        PrintWriter printWriter = getWriter();
-        if (printWriter != null) {
-          printWriter.println(System.currentTimeMillis()
-              + " [" + tag + "] "
-              + message);
+    if (EXECUTOR.isShutdown()) {
+      logger.warning("Cannot record crash log: CrashLogWriter is shut down");
+      return;
+    }
+    try {
+      EXECUTOR.execute(() -> {
+        try {
+          PrintWriter printWriter = getWriter();
+          if (printWriter != null) {
+            printWriter.println(System.currentTimeMillis()
+                + " [" + tag + "] "
+                + message);
+          }
+        } catch (Exception error) {
+          logger.error("Failed to record crash log", error);
         }
-      } catch (Exception error) {
-        logger.error("Failed to record crash log", error);
-      }
-    });
+      });
+    } catch (RejectedExecutionException error) {
+      logger.warning("Failed to record crash log: executor is shut down", error);
+    }
   }
 
-  public static void shutdown() {
+  public static synchronized void shutdown() {
     EXECUTOR.shutdown();
-    if (writer != null) writer.close();
+    if (writer != null) {
+      writer.close();
+      writer = null;
+    }
   }
 }

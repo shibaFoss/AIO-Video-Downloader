@@ -18,6 +18,10 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — `CrashLogWriter` audit + fixes** (`log/2026-12-02-crashlogwriter-and-process-audits.md`)
+  — audited `CrashLogWriter`, `Vid2AudioConverter`, and `ThreadTask`. Fixed `appContext` NPE guard,
+  post-shutdown `RejectedExecutionException` handling in `record()`, and synchronized `shutdown()`.
+  Verified debug build passing (`6e54b67`).
 - **2026-12-02 — networks audit + fixes** (`log/2026-12-02-networks-audit-and-fixes.md`)
   — audited and fixed all 4 files in `coreUtils/library/networks/` (`OkHttpClient` and
   `HttpURLConnection` leaks, timeouts, `fetchWebPageContent` loop, URL/domain parsers,

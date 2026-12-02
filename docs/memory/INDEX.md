@@ -18,6 +18,15 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — `CrashLogWriter` critical fixes** (`log/2026-12-02-crashlogwriter-fixes.md`)
+  — broke the `CrashLogWriter → LoggerUtils → record` infinite-recursion feedback loop via new
+  `LoggerUtils.logOnly`; null-safe `appContext` + `CrashLogWriter.init(this)` now called from
+  `BaseApplication.onCreate`; robust `shutdown()` (drain + close on executor + `shutdownNow`,
+  `writer=null`, no deadlock); synchronized cleanup honoring `isUnderMaintenance`, close-before-
+  purge, exclude active file, `mkdirs` race; `PrintWriter.checkError`, UTF-8, `Locale.US`,
+  non-hidden `crash_log_stream_` names; `record(tag,msg,throwable)` + `LoggerUtils.error`
+  persists stack traces; `volatile`, `logOnly`, `private CrashLogWriter(){}`, `import
+  com.tubeaio.R;`. Build green (`./gradlew :app:compileDebugJavaWithJavac --offline`).
 - **2026-12-02 — `CrashLogWriter` audit + fixes** (`log/2026-12-02-crashlogwriter-and-process-audits.md`)
   — audited `CrashLogWriter`, `Vid2AudioConverter`, and `ThreadTask`. Fixed `appContext` NPE guard,
   post-shutdown `RejectedExecutionException` handling in `record()`, and synchronized `shutdown()`.
@@ -63,9 +72,10 @@ Each is an observation read from disk, not a conclusion. Resolve by running some
    exist at the root. Verification is local and manual. *Evidence: project root listing.*
 6. **`AboutUsActivity` exists but the manifest declares 0 components**, so no screen can be
    launched. *Evidence: `grep -c '<activity' AndroidManifest.xml` → 0.*
-7. **`BaseApplication` is a stub that would return `null`.** `INSTANCE` is never assigned and
-   `isDebugBuild()` hardcodes `false`, ignoring `BuildConfig.IS_DEBUG_MODE_ON`; there is no
-   `onCreate()`. *Evidence: the file body.*
+7. **`BaseApplication` is mostly a stub.** `INSTANCE` is never assigned (`getInstance()`
+   returns `null`) and `isDebugBuild()` hardcodes `false`, ignoring
+   `BuildConfig.IS_DEBUG_MODE_ON`. It **has `onCreate()`** (calls `CrashLogWriter.init(this)`
+   only). *Evidence: the file body.*
 8. **Indentation is split: 35 files tab-led, 19 space-led as of 2026-12-02**, classified by
    each file's first indented line — that rule is what the two numbers mean. `conventions.md`
    says match the file, but no canonical choice has been made, so new files will drift either

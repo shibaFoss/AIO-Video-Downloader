@@ -41,8 +41,16 @@ So `logger.error("m", error)` compiles and **`logger.debug("m", error)` does not
 no `(String, Throwable)` on `debug`/`info`/`verbose`. To log a throwable at debug level, pass
 `error.toString()` as the message, or use `warning`/`error`, which do take a `Throwable`.
 
-**Never call `System.out.print` or `android.util.Log.*` directly.** There are **zero**
-occurrences in the tree; `LoggerUtils` wraps `Log` and feeds `CrashLogWriter`.
+**Never call `System.out.print` or `android.util.Log.*` directly.** `LoggerUtils` wraps
+`Log`; app code uses `LoggerUtils`, which feeds `CrashLogWriter`. For logcat-only logging
+that must NOT feed `CrashLogWriter` (e.g. inside `CrashLogWriter` itself, to avoid a logging
+feedback loop), use **`LoggerUtils.logOnly(...)`**. As of 2026-12-02 no `android.util.Log.*`
+fully-qualified calls exist; `LoggerUtils` is the only `Log` caller.
+
+`CrashLogWriter` `record` overloads: `record(String, String)`, `record(String, String,
+Throwable)` (appends a full stack trace); `LoggerUtils.error(String, Throwable)` persists the
+throwable's stack trace. `CrashLogWriter` never routes its own diagnostics back through
+`record`.
 
 ### Gap: `LogSanitizer` is only partially adopted
 

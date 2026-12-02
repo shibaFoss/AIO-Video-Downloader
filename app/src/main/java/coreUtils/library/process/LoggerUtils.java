@@ -49,7 +49,7 @@ public final class LoggerUtils implements Serializable {
                     @NonNull Throwable throwable) {
     String msg = toMessage(message);
     Log.e(class_.getSimpleName(), msg, throwable);
-    CrashLogWriter.record(class_.getSimpleName(), msg);
+    CrashLogWriter.record(class_.getSimpleName(), msg, throwable);
   }
   
   public void debug(@NonNull String message) {
@@ -120,6 +120,18 @@ public final class LoggerUtils implements Serializable {
     String msg = toMessage(message);
     Log.w(class_.getSimpleName(), msg, throwable);
     CrashLogWriter.record(class_.getSimpleName(), msg);
+  }
+
+  /**
+   * Logcat only — does NOT feed {@link CrashLogWriter#record}. For sinks like
+   * {@link CrashLogWriter} that must not create a logging feedback loop.
+   */
+  public void logOnly(@NonNull String message) {
+    Log.w(class_.getSimpleName(), toMessage(message));
+  }
+
+  public void logOnly(@NonNull String message, @NonNull Throwable throwable) {
+    Log.w(class_.getSimpleName(), toMessage(message), throwable);
   }
   
   private String toMessage(String message) {

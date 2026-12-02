@@ -103,13 +103,12 @@ Other notable attributes: `supportsRtl="false"`, `usesCleartextTraffic="true"`,
 
 ## Entry point
 
-`coreUtils.base.BaseApplication` is **not** an empty subclass any more, but it is still a
-stub:
+`coreUtils.base.BaseApplication` is **not** an empty subclass any more, but it is still
+mostly a stub:
 
 - `INSTANCE` is a `private static` field with `getInstance()` — **nothing ever assigns it**,
   so `getInstance()` returns `null` today.
 - `isDebugBuild()` returns the literal `false`, ignoring `BuildConfig.IS_DEBUG_MODE_ON`.
-- There is **no `onCreate()`** — no init chain from the sibling.
-
-Both are recorded as observations with evidence, not as intent: *`grep -n INSTANCE
-BaseApplication.java` shows only the declaration and the getter.*
+- It **has an `onCreate()`** (as of 2026-12-02) that calls `super.onCreate()` then
+  **`CrashLogWriter.init(this)`**; no other init chain. Everything else in `LoggerUtils`
+  reads `isDebugBuild()`, which stays `false`.

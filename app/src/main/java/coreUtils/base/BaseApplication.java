@@ -1,17 +1,27 @@
 package coreUtils.base;
 
 import android.app.Application;
-import android.content.Context;
+
+import com.tubeaio.BuildConfig;
+
+import coreUtils.library.process.CrashLogWriter;
 
 public class BaseApplication extends Application {
-	
 	private static BaseApplication INSTANCE;
+
+	@Override
+	public void onCreate() {
+		super.onCreate();
+		INSTANCE = this;
+		CrashLogWriter.init(this);
+	}
+
 	
 	public static BaseApplication getInstance() {
 		return INSTANCE;
 	}
 	
 	public static boolean isDebugBuild() {
-		return false;
+		return BuildConfig.IS_DEBUG_MODE_ON;
 	}
 }

@@ -18,6 +18,12 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — `TimeScheduler` ticket + fixes** (`log/2026-12-02-timescheduler-fixes.md`)
+  — `.scratch/time-scheduler/issues/01..09` tickets; fixed listener-exception crash (catch around
+  `afterDelay`, `onSettled` in finally), `timer.start()` last after `timerRef`+observer+`DESTROYED`
+  ordering, `@MainThread`/`requireMainThread`, `long` + `timeInMillis>0` + interval, `Cancellable`
+  return + `cancel()` clears `pending`+observer, narrowed `cancelTimer`, `private TimeScheduler(){}`,
+  `import com.tubeaio.R;`, `@Nullable`. Build green. (`TimeScheduler` still zero callers.)
 - **2026-12-02 — `CrashLogWriter` critical fixes** (`log/2026-12-02-crashlogwriter-fixes.md`)
   — broke the `CrashLogWriter → LoggerUtils → record` infinite-recursion feedback loop via new
   `LoggerUtils.logOnly`; null-safe `appContext` + `CrashLogWriter.init(this)` now called from

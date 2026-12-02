@@ -18,6 +18,11 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — `ThreadTask` residual patch** (`log/2026-12-02-threadtask-residual-fixes.md`)
+  — `safeRun` + `STATIC_LOGGER` wrap `executeOnMainThread`/`onResult`/`onProgressUpdate`/`onError`
+  (no main-thread crash); `executeInBackground` try/catch `Throwable`; `*AndWait` restore interrupt
+  on `InterruptedException`; `submit(futureTask)`→`execute(futureTask)`. NOT: `deliverError`
+  `timedOut`, `timeoutMs==0`, etc. Build green. (`ClipboardHelper` external; nothing committed.)
 - **2026-12-02 — `TimeScheduler` ticket + fixes** (`log/2026-12-02-timescheduler-fixes.md`)
   — `.scratch/time-scheduler/issues/01..09` tickets; fixed listener-exception crash (catch around
   `afterDelay`, `onSettled` in finally), `timer.start()` last after `timerRef`+observer+`DESTROYED`
@@ -56,8 +61,6 @@ Newest first. Full entries in `docs/memory/log/`.
   — 35 findings over the 7 files in `coreUtils/library/views/`, 5 of them needing a decision;
   and the memory rewritten after the library cleanup turned the build green —
   `com.nextgen.R` and Material usages gone, `BaseActivity<VB>` and `userInterfaces/` now exist.
-- **2026-12-01 — scaffold** — memory, docs and skills structure created for this repo.
-
 ## Open items
 
 Each is an observation read from disk, not a conclusion. Resolve by running something.

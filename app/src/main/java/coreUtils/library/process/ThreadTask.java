@@ -27,6 +27,7 @@ public final class ThreadTask<TaskResult, ProgressType> {
 	private static final Handler UI_HANDLER = new Handler(Looper.getMainLooper());
 	private static final long KEEP_ALIVE_SECONDS = 60L;
 	private static final ExecutorService SHARED_EXECUTOR = createSharedExecutor();
+	private static final LoggerUtils STATIC_LOGGER = LoggerUtils.from(ThreadTask.class);
 	
 	private static ExecutorService createSharedExecutor() {
 		AtomicInteger threadCounter = new AtomicInteger(1);
@@ -70,15 +71,30 @@ public final class ThreadTask<TaskResult, ProgressType> {
 	private WeakReference<LifecycleOwner> lifecycleOwnerRef;
 	
 	public static void executeOnMainThread(@NonNull UITask task) {
+		Runnable runnable = () -> safeRun(task::runOnUIThread, "executeOnMainThread");
 		if (Looper.getMainLooper().isCurrentThread()) {
-			task.runOnUIThread();
+			runnable.run();
 		} else {
-			UI_HANDLER.post(task::runOnUIThread);
+			UI_HANDLER.post(runnable);
+		}
+	}
+	
+	private static void safeRun(@NonNull Runnable runnable, @NonNull String what) {
+		try {
+			runnable.run();
+		} catch (RuntimeException error) {
+			STATIC_LOGGER.error(what + " failed", error);
 		}
 	}
 	
 	public static void executeInBackground(@NonNull BackgroundTaskNoResult task) {
-		SHARED_EXECUTOR.execute(task::runInBackground);
+		SHARED_EXECUTOR.execute(() -> {
+			try {
+				task.runInBackground();
+			} catch (Throwable error) {
+				STATIC_LOGGER.error("executeInBackground failed", error);
+			}
+		});
 	}
 	
 	public static <T> T executeOnMainThreadAndWait(
@@ -98,9 +114,14 @@ public final class ThreadTask<TaskResult, ProgressType> {
 			return timeoutMs > 0
 				? future.get(timeoutMs, TimeUnit.MILLISECONDS)
 				: future.get();
-		} catch (TimeoutException | InterruptedException error) {
+		} catch (TimeoutException error) {
 			future.cancel(true);
 			UI_HANDLER.removeCallbacks(future);
+			throw error;
+		} catch (InterruptedException error) {
+			future.cancel(true);
+			UI_HANDLER.removeCallbacks(future);
+			Thread.currentThread().interrupt();
 			throw error;
 		}
 	}
@@ -120,8 +141,12 @@ public final class ThreadTask<TaskResult, ProgressType> {
 			return timeoutMs > 0
 				? future.get(timeoutMs, TimeUnit.MILLISECONDS)
 				: future.get();
-		} catch (TimeoutException | InterruptedException error) {
+		} catch (TimeoutException error) {
 			future.cancel(true);
+			throw error;
+		} catch (InterruptedException error) {
+			future.cancel(true);
+			Thread.currentThread().interrupt();
 			throw error;
 		}
 	}
@@ -220,7 +245,7 @@ public final class ThreadTask<TaskResult, ProgressType> {
 		}
 		
 		try {
-			executor.submit(futureTask);
+			executor.execute(futureTask);
 		} catch (RuntimeException | Error submitError) {
 			run.terminated.set(true);
 			cleanupRunResources(run);
@@ -313,7 +338,7 @@ public final class ThreadTask<TaskResult, ProgressType> {
 				releaseCallbacksLocked();
 			}
 			if (task != null) {
-				task.onResult(taskResult);
+				safeRun(() -> task.onResult(taskResult), "onResult");
 			} else if (wasReleased) {
 				logger.warning("Result callback was released before it could run.");
 			}
@@ -332,7 +357,7 @@ public final class ThreadTask<TaskResult, ProgressType> {
 				wasReleased = callbacksReleased;
 			}
 			if (task != null) {
-				task.onProgressUpdate(progress);
+				safeRun(() -> task.onProgressUpdate(progress), "onProgressUpdate");
 			} else if (wasReleased) {
 				logger.warning("Progress callback was released before it could run.");
 			}
@@ -352,7 +377,7 @@ public final class ThreadTask<TaskResult, ProgressType> {
 				releaseCallbacksLocked();
 			}
 			if (task != null) {
-				task.onError(error);
+				safeRun(() -> task.onError(error), "onError");
 			} else if (wasReleased) {
 				logger.warning("Error callback was released before it could run.");
 			}

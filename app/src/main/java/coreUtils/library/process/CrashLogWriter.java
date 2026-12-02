@@ -20,6 +20,7 @@ public final class CrashLogWriter {
   private static final ExecutorService EXECUTOR = newSingleThreadExecutor();
   private static PrintWriter writer;
   private static Context appContext;
+  private static volatile boolean isUnderMaintenance = false;
 
   private static final int MAX_FILE_COUNT = 20;
   private static final long MAX_DIR_SIZE_BYTES = 5L * 1024 * 1024;
@@ -30,37 +31,42 @@ public final class CrashLogWriter {
   }
 
   private static void cleanLogsIfNeeded() {
-    if (appContext == null) return;
-    try {
-      final File storageRoot = appContext.getCacheDir();
-      if (storageRoot == null) return;
-      final File configDirectory = new File(storageRoot, "logs");
-      if (!configDirectory.exists() || !configDirectory.isDirectory()) return;
-
-      File[] files = configDirectory.listFiles();
-      if (files == null || files.length == 0) return;
-
-      int fileCount = 0;
-      long totalSize = 0;
-      for (File file : files) {
-        if (file.isFile()) {
-          fileCount++;
-          totalSize += file.length();
-        }
-      }
-
-      if (fileCount > MAX_FILE_COUNT || totalSize > MAX_DIR_SIZE_BYTES) {
-        logger.debug("Log directory limit exceeded (files: " + fileCount +
-            ", size: " + totalSize + "). Clearing logs.");
+    ThreadTask.executeInBackground(() -> {
+      if (appContext == null) return;
+      try {
+        isUnderMaintenance = true;
+        final File storageRoot = appContext.getCacheDir();
+        if (storageRoot == null) return;
+        final File configDirectory = new File(storageRoot, "logs");
+        if (!configDirectory.exists() || !configDirectory.isDirectory()) return;
+        
+        File[] files = configDirectory.listFiles();
+        if (files == null || files.length == 0) return;
+        
+        int fileCount = 0;
+        long totalSize = 0;
         for (File file : files) {
           if (file.isFile()) {
-            file.delete();
+            fileCount++;
+            totalSize += file.length();
           }
         }
+        
+        if (fileCount > MAX_FILE_COUNT || totalSize > MAX_DIR_SIZE_BYTES) {
+          logger.debug("Log directory limit exceeded (files: " + fileCount +
+            ", size: " + totalSize + "). Clearing logs.");
+          for (File file : files) {
+            if (file.isFile()) {
+              file.delete();
+            }
+          }
+        }
+      } catch (Exception error) {
+        logger.error("Error cleaning log directory", error);
+      } finally {
+	      isUnderMaintenance = false;
       }
-    } catch (Exception error) {
-      logger.error("Error cleaning log directory", error);
-    }
+    });
   }
 
   private static synchronized PrintWriter getWriter() {

@@ -18,6 +18,9 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-03 — `StylizedToastView`** (`log/2026-12-03-stylizedtoast-fixes.md`)
+  — `.scratch/stylized-toast/issues/01..05`; `@ColorInt`+`getColor`→`@ColorRes`; `setMessage(msg)`;
+  redundant tint; `@SuppressWarnings`. `setView` deprecated OPEN. Build green. 
 - **2026-12-02 — dialogs** (`log/2026-12-02-dialogs-fixes.md`)
   — `.scratch/dialogs/issues/01..10`; `enableFadeInAnimation`→fade; dismiss/click wrapped; null;
   `anchorLocation[0]`; `setDialogMargin`→`getDimensionPixelSize`; `setCustomContentView` inflate+addView.
@@ -59,8 +62,6 @@ Newest first. Full entries in `docs/memory/log/`.
   Verified debug build passing (`6e54b67`).
 - **2026-12-02 — networks audit + fixes** (`log/2026-12-02-networks-audit-and-fixes.md`)
 - **2026-12-02 — `ThreadTask` audit + fixes** (`log/2026-12-02-threadtask-audit-and-fix.md`)
-  — `RunState`+`stateLock`, `Throwable`, lifecycle, `SynchronousQueue`, cancellation/timeout. 
-  
 ## Open items
 
 Each is an observation read from disk, not a conclusion. Resolve by running something.

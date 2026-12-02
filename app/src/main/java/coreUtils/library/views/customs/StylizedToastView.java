@@ -3,7 +3,6 @@ package coreUtils.library.views.customs;
 import static android.content.res.ColorStateList.valueOf;
 
 import android.content.Context;
-import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
@@ -13,6 +12,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.ColorInt;
+import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -24,7 +24,6 @@ import coreUtils.base.BaseActivity;
 import coreUtils.library.networks.URLUtility;
 import coreUtils.library.strings.StringHelper;
 
-@SuppressWarnings("ALL")
 public final class StylizedToastView extends Toast {
 	
 	private final View rootView;
@@ -56,7 +55,7 @@ public final class StylizedToastView extends Toast {
 		
 		Context applicationContext = activity.getApplicationContext();
 		StylizedToastView toast = new StylizedToastView(applicationContext, view);
-		toast.setMessage(message);
+		toast.setMessage(msg);
 		toast.setDuration(LENGTH_LONG);
 		
 		return toast;
@@ -73,8 +72,8 @@ public final class StylizedToastView extends Toast {
 	public static void showCustom(@NonNull BaseActivity<?> activity,
 	                              @NonNull CharSequence message,
 	                              @DrawableRes int icon,
-	                              @ColorInt int iconTint,
-	                              @ColorInt int textColor) {
+	                              @ColorRes int iconTint,
+	                              @ColorRes int textColor) {
 		StylizedToastView toast = create(activity, message);
 		if (toast == null) return;
 		
@@ -110,7 +109,6 @@ public final class StylizedToastView extends Toast {
 	public StylizedToastView setIconTint(@ColorInt int color) {
 		if (imageView != null) {
 			imageView.setImageTintList(valueOf(color));
-			imageView.setColorFilter(color, PorterDuff.Mode.SRC_IN);
 		}
 		return this;
 	}

@@ -34,8 +34,14 @@ dependent and there are zero callers to verify against.
 
 ## Decisions (with reason)
 - Minimal-in-spirit rewrite of the small class; no new executor; `CountDownTimer` retained.
-- `cancelled` `AtomicBoolean` + `pending`/`timerRef` `AtomicReference`; `cancel()` defensive
-  (idempotent); `onSettled` + `cancel` both `removeObserver` (harmless).
+- `cancelled` `AtomicBoolean` + `pending`/`timerRef` `AtomicReference`. `cancel()` idempotent.
+  Option B applied (user): `if (!cancelled.compareAndSet(false, true)) return;`. Note `cancelled`
+  means "cancel() invoked", NOT "settled": `onSettled`/`onFinish` don't set it; natural finish
+  still releases + cancel-after-finish is harmless; `onFinish` relies on `timer.cancel()` +
+  `pending.getAndSet(null)`, not `cancelled`. (A previous draft had a no-op empty `if`; removed.)
+  Trade: `cancelled` set before releasing; `removeObserverQuietly` swallows -> repeat `cancel()`
+  returns early and won't retry `removeObserver`; safe under `@MainThread` + AndroidX. 
+  `onSettled` + `cancel` both `removeObserver`.
 - `removeObserver` from `onDestroy`/`onSettled` kept (AndroidX tolerates; original did it).
 - One ticket per bug (tracker: never a combined tickets file).
 

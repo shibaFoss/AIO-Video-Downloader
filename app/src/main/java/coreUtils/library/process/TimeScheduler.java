@@ -13,20 +13,12 @@ import androidx.lifecycle.LifecycleOwner;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.tubeaio.R;
-
 public final class TimeScheduler {
 
 	private static final LoggerUtils logger = LoggerUtils.from(TimeScheduler.class);
 
 	private TimeScheduler() {}
 
-	/**
-	 * Schedule `listener.afterDelay()` after `timeInMillis`, auto-cancelled if `lifecycleOwner`
-	 * is destroyed. Returns a {@link Cancellable} to cancel explicitly. `timeInMillis` must be > 0.
-	 *
-	 * Main thread only: `CountDownTimer` needs a `Looper`, and `LifecycleRegistry` requires main.
-	 */
 	@NonNull
 	@MainThread
 	public static Cancellable runDelayed(long timeInMillis,
@@ -54,7 +46,6 @@ public final class TimeScheduler {
 		}
 	}
 
-	/** A handle to cancel a scheduled task. */
 	public interface Cancellable {
 		void cancel();
 	}
@@ -91,7 +82,6 @@ public final class TimeScheduler {
 		}
 
 		void start(long timeInMillis) {
-			// Construct + populate + register FIRST; start() LAST (C2 ordering).
 			CountDownTimer timer = new CountDownTimer(timeInMillis, timeInMillis) {
 				@Override
 				public void onTick(long millisUntilFinished) {
@@ -110,12 +100,12 @@ public final class TimeScheduler {
 			logger.debug("Lifecycle state: " + state);
 
 			if (state == Lifecycle.State.DESTROYED) {
-				cancel();          // don't addObserver, don't start
+				cancel();
 				return;
 			}
 
 			owner.getLifecycle().addObserver(this);
-			timer.start();         // start last
+			timer.start();
 		}
 
 		private void handleFinish() {
@@ -124,7 +114,7 @@ public final class TimeScheduler {
 				logger.debug("Delay finished, executing listener.");
 				try {
 					actualListener.afterDelay();
-				} catch (RuntimeException error) {   // C1: don't let a listener crash the app
+				} catch (RuntimeException error) {
 					logger.error("OnTaskFinishListener threw", error);
 				} finally {
 					onSettled();
@@ -142,9 +132,7 @@ public final class TimeScheduler {
 
 		@Override
 		public void cancel() {
-			if (!cancelled.compareAndSet(false, true)) {
-				// still release everything defensively
-			}
+			if (!cancelled.compareAndSet(false, true)) return;
 			CountDownTimer running = timerRef.getAndSet(null);
 			cancelTimer(running);
 			pending.set(null);

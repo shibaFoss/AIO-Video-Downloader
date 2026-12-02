@@ -18,6 +18,11 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — storage audit + patches** (`log/2026-12-02-storage-fixes.md`)
+  — `FileStorageUtility`+`MediaStoreUtils`; `.scratch/storage/issues/01..14`; `BaseApplication`
+  `INSTANCE`/`isDebugBuild` corrected; `getFileSha256` `%02x`&0xFF; `writeEmptyFile` long+chunk;
+  `parseHeaderFileName` RFC5987+trim+sanitize; NFE; `requestForInstallPackages`; `Locale`; UTF-8;
+  no double-close; MediaStore `LIMIT`+`limit<0`. Build green.
 - **2026-12-02 — `ThreadTask` residual patch** (`log/2026-12-02-threadtask-residual-fixes.md`)
   — `safeRun` + `STATIC_LOGGER` wrap `executeOnMainThread`/`onResult`/`onProgressUpdate`/`onError`
   (no main-thread crash); `executeInBackground` try/catch `Throwable`; `*AndWait` restore interrupt
@@ -57,10 +62,7 @@ Newest first. Full entries in `docs/memory/log/`.
   callers**) and fixed: non-destructive MP4 swap with validation before it, moov-before-mdat
   box walk, time-based audio progress, single-flight cancellation with a per-run task
   reference. `LoggerUtils`' real overload table corrected in `conventions.md`.
-- **2026-12-01 — views audit + memory refresh** (`log/2026-12-01-views-audit-and-memory-refresh.md`)
-  — 35 findings over the 7 files in `coreUtils/library/views/`, 5 of them needing a decision;
-  and the memory rewritten after the library cleanup turned the build green —
-  `com.nextgen.R` and Material usages gone, `BaseActivity<VB>` and `userInterfaces/` now exist.
+
 ## Open items
 
 Each is an observation read from disk, not a conclusion. Resolve by running something.
@@ -81,10 +83,10 @@ Each is an observation read from disk, not a conclusion. Resolve by running some
    exist at the root. Verification is local and manual. *Evidence: project root listing.*
 6. **`AboutUsActivity` exists but the manifest declares 0 components**, so no screen can be
    launched. *Evidence: `grep -c '<activity' AndroidManifest.xml` → 0.*
-7. **`BaseApplication` is mostly a stub.** `INSTANCE` is never assigned (`getInstance()`
-   returns `null`) and `isDebugBuild()` hardcodes `false`, ignoring
-   `BuildConfig.IS_DEBUG_MODE_ON`. It **has `onCreate()`** (calls `CrashLogWriter.init(this)`
-   only). *Evidence: the file body.*
+7. **`BaseApplication` `INSTANCE` assigned + `isDebugBuild` wired.** `onCreate()` does
+   `INSTANCE = this` (`getInstance()` null only before `onCreate`); `isDebugBuild()` returns
+   `BuildConfig.IS_DEBUG_MODE_ON`. `onCreate` calls `CrashLogWriter.init(this)`. (Corrected
+   from earlier stub state.) *Evidence: the file body.*
 8. **Indentation is split: 35 files tab-led, 19 space-led as of 2026-12-02**, classified by
    each file's first indented line — that rule is what the two numbers mean. `conventions.md`
    says match the file, but no canonical choice has been made, so new files will drift either

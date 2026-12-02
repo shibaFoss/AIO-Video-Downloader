@@ -106,9 +106,8 @@ Other notable attributes: `supportsRtl="false"`, `usesCleartextTraffic="true"`,
 `coreUtils.base.BaseApplication` is **not** an empty subclass any more, but it is still
 mostly a stub:
 
-- `INSTANCE` is a `private static` field with `getInstance()` — **nothing ever assigns it**,
-  so `getInstance()` returns `null` today.
-- `isDebugBuild()` returns the literal `false`, ignoring `BuildConfig.IS_DEBUG_MODE_ON`.
-- It **has an `onCreate()`** (as of 2026-12-02) that calls `super.onCreate()` then
-  **`CrashLogWriter.init(this)`**; no other init chain. Everything else in `LoggerUtils`
-  reads `isDebugBuild()`, which stays `false`.
+- `INSTANCE` is a `private static` field; **`onCreate()` assigns `INSTANCE = this`**
+  (`getInstance()` returns `null` only before `onCreate`). 
+- `isDebugBuild()` returns **`BuildConfig.IS_DEBUG_MODE_ON`** (no longer hardcoded `false`). 
+- `onCreate()` calls `super.onCreate()`, then `INSTANCE = this`, then **`CrashLogWriter.init(this)`**;
+  no other init chain. `LoggerUtils` reads `isDebugBuild()`.

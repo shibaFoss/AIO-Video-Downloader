@@ -32,6 +32,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Matcher;
@@ -51,8 +52,10 @@ public final class FileStorageUtility {
 	
 	private FileStorageUtility() {}
 	
+	@Nullable
 	public static File getInternalDataFolder() {
-		return BaseApplication.getInstance().getFilesDir();
+		BaseApplication app = BaseApplication.getInstance();
+		return app == null ? null : app.getFilesDir();
 	}
 	
 	public static File getPublicDownloadFolder() {
@@ -108,7 +111,11 @@ public final class FileStorageUtility {
 				null,
 				(path, uri) -> {
 					if (mediaScanCallback != null) {
-						mediaScanCallback.onCompleted(path, uri);
+						try {
+							mediaScanCallback.onCompleted(path, uri);
+						} catch (RuntimeException error) {
+							logger.error("Error in media scan callback", error);
+						}
 					}
 				}
 			);
@@ -121,10 +128,16 @@ public final class FileStorageUtility {
 	public static String parseHeaderFileName(@Nullable String contentDisposition) {
 		try {
 			if (contentDisposition == null || contentDisposition.isEmpty()) return null;
-			Pattern pattern = Pattern.compile("(?i)filename=[\"']?([^\";]+)");
+			Pattern pattern = Pattern.compile(
+				"(?i)filename\\*=[^']*'[^']*'([^;\\r\\n]+)|filename=[\"']?([^\";\\r\\n]+)");
 			Matcher matcher = pattern.matcher(contentDisposition);
 			if (matcher.find()) {
-				return matcher.group(1);
+				String name = matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
+				if (name == null) return null;
+				name = name.trim();
+				if (name.isEmpty()) return null;
+				String sanitized = sanitizeFileNameNormal(decodeURLFileName(name));
+				return sanitized.isEmpty() ? null : sanitized;
 			} else {
 				return null;
 			}
@@ -180,6 +193,7 @@ public final class FileStorageUtility {
 	@Nullable
 	public static File getFileFromUri(Uri uri) {
 		try {
+			if (uri == null || !"file".equals(uri.getScheme())) return null;
 			String filePath = uri.getPath();
 			if (filePath != null) {
 				return new File(filePath);
@@ -198,7 +212,6 @@ public final class FileStorageUtility {
 		try (FileOutputStream outputStream =
 			     context.openFileOutput(fileName, Context.MODE_PRIVATE)) {
 			outputStream.write(fileContent.getBytes(StandardCharsets.UTF_8));
-			outputStream.close();
 			return true;
 		} catch (Exception error) {
 			logger.error("Error saving string to internal storage", error);
@@ -208,10 +221,8 @@ public final class FileStorageUtility {
 	
 	public static boolean saveStringToInternalStorage(File targetFile,
 	                                                  String fileContent) {
-		Context context = BaseApplication.getInstance();
 		try (FileOutputStream outputStream = new FileOutputStream(targetFile)) {
 			outputStream.write(fileContent.getBytes(StandardCharsets.UTF_8));
-			outputStream.close();
 			return true;
 		} catch (Exception error) {
 			logger.error("Error saving string to internal storage", error);
@@ -242,7 +253,8 @@ public final class FileStorageUtility {
 		}
 	}
 	
-	public static String sanitizeFileNameExtreme(String fileName) {
+	public static String sanitizeFileNameExtreme(@Nullable String fileName) {
+		if (fileName == null) return "";
 		return fileName
 			.replaceAll("[^a-zA-Z0-9()@\\[\\]_.-]", "_")
 			.replace(" ", "_")
@@ -250,7 +262,8 @@ public final class FileStorageUtility {
 			.replace("__", "_");
 	}
 	
-	public static String sanitizeFileNameNormal(String fileName) {
+	public static String sanitizeFileNameNormal(@Nullable String fileName) {
+		if (fileName == null) return "";
 		return fileName
 			.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}\\x00-\\x1F\\x7F]", "_")
 			.replaceAll("\\.+$", "")
@@ -266,9 +279,13 @@ public final class FileStorageUtility {
 	}
 	
 	public static void requestForInstallPackages(@NonNull Activity activity) {
-		Uri packageUri = Uri.parse("package:" + activity.getPackageName());
-		Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, packageUri);
-		activity.startActivity(intent);
+		try {
+			Uri packageUri = Uri.parse("package:" + activity.getPackageName());
+			Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, packageUri);
+			activity.startActivity(intent);
+		} catch (Exception error) {
+			logger.error("Error requesting install packages", error);
+		}
 	}
 	
 	public static boolean isAllFilesAccessAllowed() {
@@ -346,8 +363,13 @@ public final class FileStorageUtility {
 			
 			if (outputStream != null) {
 				try {
-					byte[] placeholder = new byte[(int) fileSize];
-					outputStream.write(placeholder);
+					byte[] chunk = new byte[8192];
+					long remaining = Math.max(0L, fileSize);
+					while (remaining > 0) {
+						int toWrite = (int) Math.min(chunk.length, remaining);
+						outputStream.write(chunk, 0, toWrite);
+						remaining -= toWrite;
+					}
 					outputStream.flush();
 				} finally {
 					outputStream.close();
@@ -363,14 +385,20 @@ public final class FileStorageUtility {
 	
 	public static String generateUniqueFileName(DocumentFile fileDirectory,
 	                                            String originalFileName) {
-		String sanitizedFileName = sanitizeFileNameExtreme(originalFileName);
+		String sanitizedFileName = sanitizeFileNameExtreme(
+			originalFileName == null ? "" : originalFileName);
 		int index = 1;
 		
 		Pattern pattern = Pattern.compile("^(\\d+)_");
-		while (fileDirectory.findFile(sanitizedFileName) != null) {
+		while (fileDirectory != null && fileDirectory.findFile(sanitizedFileName) != null) {
 			Matcher matcher = pattern.matcher(sanitizedFileName);
 			if (matcher.find()) {
-				int currentIndex = Integer.parseInt(Objects.requireNonNull(matcher.group(1)));
+				int currentIndex;
+				try {
+					currentIndex = Integer.parseInt(Objects.requireNonNull(matcher.group(1)));
+				} catch (NumberFormatException error) {
+					currentIndex = index;
+				}
 				sanitizedFileName = sanitizedFileName.replaceFirst("^(\\d+)_", "");
 				index = currentIndex + 1;
 			}
@@ -417,7 +445,7 @@ public final class FileStorageUtility {
 		try {
 			String extension = getFileExtension(fileName);
 			if (extension != null) {
-				extension = extension.toLowerCase(Locale.getDefault());
+				extension = extension.toLowerCase(Locale.ROOT);
 				
 				String mimeType = MimeTypeMap.getSingleton()
 					.getMimeTypeFromExtension(extension);
@@ -495,9 +523,9 @@ public final class FileStorageUtility {
 	public static boolean endsWithExtension(@Nullable String fileName,
 	                                        String[] extensions) {
 		if (fileName == null) return false;
-		String lowerName = fileName.toLowerCase(Locale.getDefault());
+		String lowerName = fileName.toLowerCase(Locale.ROOT);
 		for (String extension : extensions) {
-			String lowerCase = extension.toLowerCase(Locale.getDefault());
+			String lowerCase = extension.toLowerCase(Locale.ROOT);
 			if (lowerName.endsWith("." + lowerCase)) return true;
 		}
 		return false;
@@ -555,7 +583,7 @@ public final class FileStorageUtility {
 			StringBuilder hexString = new StringBuilder();
 			
 			for (byte b : hashBytes) {
-				hexString.append(String.format("%02x", b));
+				hexString.append(String.format(Locale.ROOT, "%02x", b & 0xFF));
 			}
 			
 			return hexString.toString();
@@ -638,7 +666,8 @@ public final class FileStorageUtility {
 			throw new IllegalArgumentException(errorMessage + size);
 		}
 		
-		DecimalFormat df = new DecimalFormat("##.##");
+		DecimalFormat df = new DecimalFormat("##.##",
+			DecimalFormatSymbols.getInstance(Locale.US));
 		if (size >= ONE_GB) {
 			return formatUnit(size / ONE_GB, "GB", df);
 		} else if (size >= ONE_MB) {
@@ -657,7 +686,8 @@ public final class FileStorageUtility {
 		}
 		
 		double sizeInMb = size / (1024.0 * 1024.0);
-		DecimalFormat df = new DecimalFormat("##.##");
+		DecimalFormat df = new DecimalFormat("##.##",
+			DecimalFormatSymbols.getInstance(Locale.US));
 		return df.format(sizeInMb) + " MB";
 	}
 	

@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -164,21 +165,26 @@ public final class MediaStoreUtils {
 	                                               @NonNull SortMode sortMode,
 	                                               int limit) {
 		List<FileEntry> entries = new ArrayList<>();
+		int perCollectionLimit = Math.max(0, limit);
 		if (limitKind == -1 || limitKind == KIND_VIDEO) {
-			entries.addAll(queryCollection(context, MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-				KIND_VIDEO));
+			entries.addAll(queryCollection(context,
+				MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+				KIND_VIDEO, perCollectionLimit));
 		}
 		if (limitKind == -1 || limitKind == KIND_AUDIO) {
-			entries.addAll(queryCollection(context, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-				KIND_AUDIO));
+			entries.addAll(queryCollection(context,
+				MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+				KIND_AUDIO, perCollectionLimit));
 		}
 		if (limitKind == -1 || limitKind == KIND_IMAGE) {
-			entries.addAll(queryCollection(context, MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-				KIND_IMAGE));
+			entries.addAll(queryCollection(context,
+				MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+				KIND_IMAGE, perCollectionLimit));
 		}
 		if (limitKind == -1 || limitKind == KIND_DOWNLOAD) {
-			entries.addAll(queryCollection(context, MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-				KIND_DOWNLOAD));
+			entries.addAll(queryCollection(context,
+				MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+				KIND_DOWNLOAD, perCollectionLimit));
 		}
 		
 		switch (sortMode) {
@@ -187,16 +193,19 @@ public final class MediaStoreUtils {
 					.compareToIgnoreCase(String.valueOf(b.displayName)));
 				break;
 			case SIZE_DESC:
-				entries.sort((a, b) -> Long.compare(b.sizeBytes, a.sizeBytes));
+				entries.sort((a, b) ->
+					Long.compare(b.sizeBytes, a.sizeBytes));
 				break;
 			case DATE_DESC:
 			default:
-				entries.sort((a, b) -> Long.compare(b.dateAddedSeconds, a.dateAddedSeconds));
+				entries.sort((a, b) ->
+					Long.compare(b.dateAddedSeconds, a.dateAddedSeconds));
 				break;
 		}
 		
-		if (entries.size() > limit) {
-			return new ArrayList<>(entries.subList(0, limit));
+		int end = Math.max(0, Math.min(limit, entries.size()));
+		if (entries.size() > end) {
+			return new ArrayList<>(entries.subList(0, end));
 		}
 		return entries;
 	}
@@ -204,12 +213,13 @@ public final class MediaStoreUtils {
 	@NonNull
 	private static List<FileEntry> queryCollection(@NonNull Context context,
 	                                               @NonNull Uri collection,
-	                                               int kind) {
+	                                               int kind,
+	                                               int limit) {
 		List<FileEntry> entries = new ArrayList<>();
 		try {
 			android.database.Cursor cursor = context.getContentResolver().query(
 				collection, ENTRY_PROJECTION, null, null,
-				MediaStore.MediaColumns.DATE_ADDED + " DESC");
+				MediaStore.MediaColumns.DATE_ADDED + " DESC LIMIT " + Math.max(0, limit));
 			if (cursor != null) {
 				try {
 					while (cursor.moveToNext()) {
@@ -329,16 +339,16 @@ public final class MediaStoreUtils {
 			SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm a", locale);
 			SimpleDateFormat dayFormat = new SimpleDateFormat("dd MMM yyyy", locale);
 			
-			java.util.Calendar today = java.util.Calendar.getInstance();
-			java.util.Calendar entry = java.util.Calendar.getInstance();
+			Calendar today = Calendar.getInstance();
+			Calendar entry = Calendar.getInstance();
 			entry.setTime(date);
-			if (today.get(java.util.Calendar.YEAR) == entry.get(java.util.Calendar.YEAR)
-				&& today.get(java.util.Calendar.DAY_OF_YEAR) == entry.get(java.util.Calendar.DAY_OF_YEAR)) {
+			if (today.get(Calendar.YEAR) == entry.get(Calendar.YEAR)
+				&& today.get(Calendar.DAY_OF_YEAR) == entry.get(Calendar.DAY_OF_YEAR)) {
 				return timeFormat.format(date);
 			}
-			today.add(java.util.Calendar.DAY_OF_YEAR, -1);
-			if (today.get(java.util.Calendar.YEAR) == entry.get(java.util.Calendar.YEAR)
-				&& today.get(java.util.Calendar.DAY_OF_YEAR) == entry.get(java.util.Calendar.DAY_OF_YEAR)) {
+			today.add(Calendar.DAY_OF_YEAR, -1);
+			if (today.get(Calendar.YEAR) == entry.get(Calendar.YEAR)
+				&& today.get(Calendar.DAY_OF_YEAR) == entry.get(Calendar.DAY_OF_YEAR)) {
 				return "Yesterday";
 			}
 			return dayFormat.format(date);

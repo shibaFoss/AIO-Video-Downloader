@@ -18,6 +18,11 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — networks audit + fixes** (`log/2026-12-02-networks-audit-and-fixes.md`)
+  — audited and fixed all 4 files in `coreUtils/library/networks/` (`OkHttpClient` and
+  `HttpURLConnection` leaks, timeouts, `fetchWebPageContent` loop, URL/domain parsers,
+  `BaseApplication` null guards, `URLDomains` immutable `List`), adopted
+  `LogSanitizer.redactUrl` (updated `conventions.md` & `traps.md`), build passing (`7354924`).
 - **2026-12-02 — `ThreadTask` audit + fixes** (`log/2026-12-02-threadtask-audit-and-fix.md`)
   — audited `ThreadTask.java` and fixed per-run state isolation (`RunState` + `stateLock`),
   `Throwable` error delivery (closes open item 10), main-thread `Lifecycle` attach/detach with
@@ -57,7 +62,7 @@ Each is an observation read from disk, not a conclusion. Resolve by running some
 7. **`BaseApplication` is a stub that would return `null`.** `INSTANCE` is never assigned and
    `isDebugBuild()` hardcodes `false`, ignoring `BuildConfig.IS_DEBUG_MODE_ON`; there is no
    `onCreate()`. *Evidence: the file body.*
-8. **Indentation is split: 34 files tab-led, 20 space-led as of 2026-12-02**, classified by
+8. **Indentation is split: 35 files tab-led, 19 space-led as of 2026-12-02**, classified by
    each file's first indented line — that rule is what the two numbers mean. `conventions.md`
    says match the file, but no canonical choice has been made, so new files will drift either
    way. *Evidence: per-file count of the first indented line.*

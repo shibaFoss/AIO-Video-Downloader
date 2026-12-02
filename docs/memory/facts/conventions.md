@@ -8,13 +8,13 @@ sibling rule is not yet followed here it is called out as a gap, not stated as a
 
 ## Indentation: mixed — follow the file
 
-**The tree is not uniform as of 2026-12-02: 34 of 54 files are tab-indented, 20 use
+**The tree is not uniform as of 2026-12-02: 35 of 54 files are tab-indented, 19 use
 2-space indentation.** Measured by classifying each file on its **first indented line** —
 that rule is what these two numbers mean, and a different rule yields a different split.
 
 `coreUtils/base/` and `userInterfaces/` are tab-led; `coreUtils/library/views/` is mostly
-tab-led (2 exceptions as of 2026-12-02); much of `coreUtils/library/process/` is space-led
-(11 of its 20 files), as are all four `library/networks/` files.
+tab-led (2 exceptions as of 2026-12-02); `coreUtils/library/process/` is split evenly
+(10 of its 20 files are space-led), while all four `library/networks/` files are space-led.
 
 So the rule is: **match the file you are in.** For a new file, look at its siblings first.
 Kotlin DSL Gradle files use tabs.

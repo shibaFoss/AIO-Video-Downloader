@@ -58,9 +58,8 @@ public final class NetworkUtils {
     Context context = BaseApplication.getInstance();
     if (context == null) return false;
     Object systemService = context.getSystemService(Context.CONNECTIVITY_SERVICE);
-    if (!(systemService instanceof ConnectivityManager)) return false;
-    ConnectivityManager connectivityManager = (ConnectivityManager) systemService;
-    Network activeNetwork = connectivityManager.getActiveNetwork();
+    if (!(systemService instanceof ConnectivityManager connectivityManager)) return false;
+	  Network activeNetwork = connectivityManager.getActiveNetwork();
     if (activeNetwork == null) return false;
     NetworkCapabilities capabilities =
         connectivityManager.getNetworkCapabilities(activeNetwork);

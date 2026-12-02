@@ -181,7 +181,7 @@ public final class URLUtility {
     }
   }
 
-  public static long getFileSizeFromURL_OkHttp(@NonNull URL url) {
+  public static long getFileSizeFromURLOkHttp(@NonNull URL url) {
     if (url == null) return -1L;
     OkHttpClient client = HttpClientProvider.getOkHttpClient(15, 20);
     return fetchFileSize(client, url.toString());

@@ -5,6 +5,7 @@
       <w>3gp</w>
       <w>3gp2</w>
       <w>7z</w>
+      <w>ALNUM</w>
       <w>Attch</w>
       <w>Azərbaycan</w>
       <w>CONTENTDESCRIPTION</w>
@@ -289,6 +290,7 @@
       <w>msi</w>
       <w>msu</w>
       <w>msv</w>
+      <w>msword</w>
       <w>mts</w>
       <w>mxf</w>
       <w>ncuf</w>
@@ -308,6 +310,7 @@
       <w>ods</w>
       <w>odt</w>
       <w>odysee</w>
+      <w>officedocument</w>
       <w>ofr</w>
       <w>ogg</w>
       <w>ogv</w>

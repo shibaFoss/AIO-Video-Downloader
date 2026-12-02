@@ -14,12 +14,21 @@ app/src/main/java/
 │   ├── base/                  BaseActivity<VB>, BaseFragment<VB>, BaseApplication,
 │   │                           OnBackPressListener, RequiredPermissions
 │   └── library/
-│       ├── media/             MP4FileUtility, Vid2AudioConverter
+│       ├── collections/       CollectionUtility
+│       ├── concurrent/        Debounce, Memoize, RateLimiter, Throttle
+│       ├── encoding/          Base64Utility, HexUtility, UrlEncoding
+│       ├── io/                IoUtility, StreamUtility, AtomicFileUtility
+│       ├── math/              NumberUtility, UnitConverter
+│       ├── media/             MP4FileUtility, Vid2AudioConverter, MediaMetadataUtility, MimeTypeUtility
 │       ├── networks/          HttpClientProvider, NetworkUtils, URLDomains, URLUtility
 │       ├── process/           20 files: LoggerUtils, ThreadTask, LogSanitizer,
 │       │                      CrashLogWriter, FragNavigator, helpers
+│       ├── security/          HashUtility, KeystoreUtility, SecureRandomUtility
 │       ├── storage/           FileExtensions, FileStorageUtility, MediaStoreUtils
 │       ├── strings/           ClipboardHelper, StringHelper
+│       ├── text/              TextUtility, HtmlSanitizer
+│       ├── time/              TimeUtility
+│       ├── uri/               UriUtility
 │       └── views/             7 top-level files + customs/ (8) + listeners/ (2)
 ├── dataRepo/                  0 files — empty downloads/ and userDetails/ dirs only
 └── userInterfaces/            1 file  — aboutUs/AboutUsActivity.java

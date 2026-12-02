@@ -18,6 +18,9 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-03 — added low-level `coreUtils.library` utils** (`log/2026-12-03-library-utils.md`)
+  — `.scratch/library-utils/issues/01..20`; +`io`,`encoding`,`security`,`uri`,`time`,`text`,`math`,
+  `collections`,`concurrent`; media +`MediaMetadataUtility`,`MimeTypeUtility`. Build green. 
 - **2026-12-03 — `StylizedToastView`** (`log/2026-12-03-stylizedtoast-fixes.md`)
   — `.scratch/stylized-toast/issues/01..05`; `@ColorInt`+`getColor`→`@ColorRes`; `setMessage(msg)`;
   redundant tint; `@SuppressWarnings`. `setView` deprecated OPEN. Build green. 
@@ -37,10 +40,6 @@ Newest first. Full entries in `docs/memory/log/`.
   `parseHeaderFileName` RFC5987+trim+sanitize; NFE; `requestForInstallPackages`; `Locale`; UTF-8;
   no double-close; MediaStore `LIMIT`+`limit<0`. Build green.
 - **2026-12-02 — `ThreadTask` residual patch** (`log/2026-12-02-threadtask-residual-fixes.md`)
-  — `safeRun` + `STATIC_LOGGER` wrap `executeOnMainThread`/`onResult`/`onProgressUpdate`/`onError`
-  (no main-thread crash); `executeInBackground` try/catch `Throwable`; `*AndWait` restore interrupt
-  on `InterruptedException`; `submit(futureTask)`→`execute(futureTask)`. NOT: `deliverError`
-  `timedOut`, `timeoutMs==0`, etc. Build green. (`ClipboardHelper` external; nothing committed.)
 - **2026-12-02 — `TimeScheduler` ticket + fixes** (`log/2026-12-02-timescheduler-fixes.md`)
   — `.scratch/time-scheduler/issues/01..09` tickets; fixed listener-exception crash (catch around
   `afterDelay`, `onSettled` in finally), `timer.start()` last after `timerRef`+observer+`DESTROYED`

@@ -18,6 +18,10 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-03 — library building blocks** (`log/2026-12-03-library-building-blocks.md`)
+  — `.scratch/library-utils/issues/21..77`; process/`ServiceLocator`,networks,`storage`,`views`;
+  `PreferencesStore`,`SecurePreferences`,file-manager,`RecyclerView`,`UiState`,`Theme`,...; 
+  `Snackbar`/`Fab`(Material removed)+`SwipeRefresh` OPEN; `ThreadTask`,no-new-executor. Build green.
 - **2026-12-03 — added low-level `coreUtils.library` utils** (`log/2026-12-03-library-utils.md`)
   — `.scratch/library-utils/issues/01..20`; +`io`,`encoding`,`security`,`uri`,`time`,`text`,`math`,
   `collections`,`concurrent`; media +`MediaMetadataUtility`,`MimeTypeUtility`. Build green. 
@@ -56,9 +60,6 @@ Newest first. Full entries in `docs/memory/log/`.
   persists stack traces; `volatile`, `logOnly`, `private CrashLogWriter(){}`, `import
   com.tubeaio.R;`. Build green (`./gradlew :app:compileDebugJavaWithJavac --offline`).
 - **2026-12-02 — `CrashLogWriter` audit + fixes** (`log/2026-12-02-crashlogwriter-and-process-audits.md`)
-  — audited `CrashLogWriter`, `Vid2AudioConverter`, and `ThreadTask`. Fixed `appContext` NPE guard,
-  post-shutdown `RejectedExecutionException` handling in `record()`, and synchronized `shutdown()`.
-  Verified debug build passing (`6e54b67`).
 - **2026-12-02 — networks audit + fixes** (`log/2026-12-02-networks-audit-and-fixes.md`)
 - **2026-12-02 — `ThreadTask` audit + fixes** (`log/2026-12-02-threadtask-audit-and-fix.md`)
 ## Open items

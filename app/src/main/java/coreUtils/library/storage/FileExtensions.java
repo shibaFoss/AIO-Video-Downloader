@@ -1,7 +1,5 @@
 package coreUtils.library.storage;
 
-import android.webkit.MimeTypeMap;
-
 import java.util.Arrays;
 import java.util.List;
 

@@ -11,13 +11,18 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 
+import coreUtils.library.process.LoggerUtils;
+
 public final class DrawableUtility {
+	
+	private static final LoggerUtils logger = LoggerUtils.from(DrawableUtility.class);
 	
 	private DrawableUtility() {}
 	
 	@Nullable
 	public static Drawable getDrawable(@NonNull Context context,
 	                                   @DrawableRes int resId) {
+		logger.debug("getDrawable", "Getting drawable for resId: " + resId);
 		return ContextCompat.getDrawable(context, resId);
 	}
 	
@@ -33,6 +38,7 @@ public final class DrawableUtility {
 	public static Drawable tinted(@Nullable Drawable drawable,
 	                              @ColorInt int tintColor) {
 		if (drawable == null) return null;
+		logger.debug("tinted", "Tinting drawable");
 		Drawable wrapped = DrawableCompat.wrap(drawable.mutate());
 		DrawableCompat.setTintList(wrapped, ColorStateList.valueOf(tintColor));
 		return wrapped;

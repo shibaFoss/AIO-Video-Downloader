@@ -22,15 +22,18 @@ public final class LifecycleExtensions {
     return owner.getLifecycle().getCurrentState() == Lifecycle.State.DESTROYED;
   }
 
-  public static void addObserver(@NonNull LifecycleOwner owner, @NonNull LifecycleObserver observer) {
+  public static void addObserver(@NonNull LifecycleOwner owner,
+                                 @NonNull LifecycleObserver observer) {
     ThreadTask.executeOnMainThread(() -> owner.getLifecycle().addObserver(observer));
   }
 
-  public static void removeObserver(@NonNull LifecycleOwner owner, @NonNull LifecycleObserver observer) {
+  public static void removeObserver(@NonNull LifecycleOwner owner,
+                                    @NonNull LifecycleObserver observer) {
     ThreadTask.executeOnMainThread(() -> owner.getLifecycle().removeObserver(observer));
   }
 
-  public static void runIfActive(@NonNull LifecycleOwner owner, @NonNull Runnable runnable) {
+  public static void runIfActive(@NonNull LifecycleOwner owner,
+                                 @NonNull Runnable runnable) {
     if (isActive(owner)) ThreadTask.executeOnMainThread(runnable::run);
   }
 }

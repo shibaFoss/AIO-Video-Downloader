@@ -5,7 +5,11 @@ import androidx.recyclerview.widget.DiffUtil;
 
 import java.util.function.BiPredicate;
 
+import coreUtils.library.process.LoggerUtils;
+
 public final class DiffHelper {
+	
+	private static final LoggerUtils logger = LoggerUtils.from(DiffHelper.class);
 	
 	private DiffHelper() {}
 	
@@ -13,6 +17,7 @@ public final class DiffHelper {
 	public static <T> DiffUtil.ItemCallback<T> itemCallback(
 		@NonNull BiPredicate<T, T> areItemsTheSame,
 		@NonNull BiPredicate<T, T> areContentsTheSame) {
+		logger.debug("itemCallback", "Creating item callback");
 		return new DiffUtil.ItemCallback<>() {
 			@Override
 			public boolean areItemsTheSame(@NonNull T oldItem, @NonNull T newItem) {

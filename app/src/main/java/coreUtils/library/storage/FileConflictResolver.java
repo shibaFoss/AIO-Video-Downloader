@@ -4,11 +4,16 @@ import androidx.annotation.NonNull;
 
 import java.io.File;
 
+import coreUtils.library.process.LoggerUtils;
+
 public final class FileConflictResolver {
+
+  private static final LoggerUtils logger = LoggerUtils.from(FileConflictResolver.class);
 
   @NonNull
   public static File uniqueFile(@NonNull File directory,
                                 @NonNull String fileName) {
+    logger.debug("uniqueFile", "Resolving unique file for: " + fileName);
     String sanitized = FileStorageUtility.sanitizeFileNameNormal(fileName);
     File candidate = new File(directory, sanitized);
     if (!candidate.exists()) return candidate;

@@ -6,12 +6,17 @@ import android.content.SharedPreferences;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import coreUtils.library.process.LoggerUtils;
+
 public final class PreferencesStore {
+	
+	private static final LoggerUtils logger = LoggerUtils.from(PreferencesStore.class);
 	
 	@NonNull
 	private final SharedPreferences prefs;
 	
 	public PreferencesStore(@NonNull Context context, @NonNull String name) {
+		logger.debug("PreferencesStore", "Initializing PreferencesStore: " + name);
 		Context app = context.getApplicationContext();
 		Context safe = app != null ? app : context;
 		this.prefs = safe.getSharedPreferences(name, Context.MODE_PRIVATE);
@@ -69,6 +74,7 @@ public final class PreferencesStore {
 	}
 	
 	public void clear() {
+		logger.debug("clear", "Clearing preferences store");
 		prefs.edit().clear().apply();
 	}
 	

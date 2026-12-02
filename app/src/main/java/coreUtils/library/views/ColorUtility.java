@@ -9,12 +9,17 @@ import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
+import coreUtils.library.process.LoggerUtils;
+
 public final class ColorUtility {
+	
+	private static final LoggerUtils logger = LoggerUtils.from(ColorUtility.class);
 	
 	private ColorUtility() {}
 	
 	@ColorInt
 	public static int getColor(@NonNull Context context, @ColorRes int colorResId) {
+		logger.debug("getColor", "Getting color for resId: " + colorResId);
 		return ContextCompat.getColor(context, colorResId);
 	}
 	
@@ -49,6 +54,7 @@ public final class ColorUtility {
 	
 	@ColorInt
 	public static int parse(@NonNull String colorString) {
+		logger.debug("parse", "Parsing color string: " + colorString);
 		return Color.parseColor(colorString);
 	}
 }

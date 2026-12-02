@@ -8,12 +8,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import coreUtils.library.process.LoggerUtils;
+
 public final class FileSearch {
+
+  private static final LoggerUtils logger = LoggerUtils.from(FileSearch.class);
 
   @NonNull
   public static List<FileNode> find(@NonNull File root,
                                     @NonNull String query,
                                     boolean recursive) {
+    logger.debug("find", "Searching files in root: " +
+    root.getAbsolutePath() + ", query: " + query);
     List<FileNode> out = new ArrayList<>();
     if (!root.isDirectory()) return out;
     String needle = query.toLowerCase(Locale.ROOT);
@@ -40,6 +46,7 @@ public final class FileSearch {
   @Nullable
   public static FileNode firstMatch(@NonNull File root,
                                     @NonNull String name) {
+    logger.debug("firstMatch", "Finding first match for: " + name);
     List<FileNode> found = find(root, name, true);
     return found.isEmpty() ? null : found.get(0);
   }

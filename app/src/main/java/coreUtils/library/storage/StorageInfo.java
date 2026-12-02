@@ -8,16 +8,21 @@ import androidx.annotation.NonNull;
 import java.io.File;
 
 import coreUtils.library.math.NumberUtility;
+import coreUtils.library.process.LoggerUtils;
 
 public final class StorageInfo {
+	
+	private static final LoggerUtils logger = LoggerUtils.from(StorageInfo.class);
 	
 	private StorageInfo() {}
 	
 	public static long totalBytes(@NonNull File path) {
+		logger.debug("totalBytes", "Getting total bytes for path: " + path.getAbsolutePath());
 		return blockCount(path) * blockSize(path);
 	}
 	
 	public static long freeBytes(@NonNull File path) {
+		logger.debug("freeBytes", "Getting free bytes for path: " + path.getAbsolutePath());
 		return availableBlocks(path) * blockSize(path);
 	}
 	

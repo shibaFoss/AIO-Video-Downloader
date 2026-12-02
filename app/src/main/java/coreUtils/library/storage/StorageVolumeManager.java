@@ -13,11 +13,15 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import coreUtils.library.process.LoggerUtils;
+
 public final class StorageVolumeManager {
 
+  private static final LoggerUtils logger = LoggerUtils.from(StorageVolumeManager.class);
   @NonNull private final StorageManager manager;
 	
 	public StorageVolumeManager(@NonNull Context context) {
+    logger.debug("StorageVolumeManager", "Initializing StorageVolumeManager");
     Context app = context.getApplicationContext();
 		Context appContext = app != null ? app : context;
     this.manager = (StorageManager)
@@ -45,6 +49,7 @@ public final class StorageVolumeManager {
 
   @NonNull
   public List<File> writableRoots() {
+    logger.debug("writableRoots", "Getting writable roots");
     List<File> roots = new ArrayList<>();
     File primary = primaryDirectory();
     if (primary != null) roots.add(primary);

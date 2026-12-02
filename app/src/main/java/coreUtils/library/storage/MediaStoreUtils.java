@@ -18,7 +18,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import coreUtils.library.process.LoggerUtils;
+
 public final class MediaStoreUtils {
+	
+	private static final LoggerUtils logger = LoggerUtils.from(MediaStoreUtils.class);
 	
 	public static final int KIND_VIDEO = 0;
 	public static final int KIND_AUDIO = 1;
@@ -73,6 +77,7 @@ public final class MediaStoreUtils {
 	
 	@NonNull
 	public static Map<Integer, CategoryStat> loadStorageOverview(@NonNull Context context) {
+		logger.debug("loadStorageOverview", "Loading storage overview");
 		Map<Integer, CategoryStat> result = new HashMap<>();
 		result.put(-1, new CategoryStat(1,
 			Math.max(0L, FileStorageUtility.getTotalStorageSpace())));
@@ -118,7 +123,9 @@ public final class MediaStoreUtils {
 					cursor.close();
 				}
 			}
-		} catch (Exception ignored) {}
+		} catch (Exception error) {
+			logger.error("Error querying mime filtered stat", error);
+		}
 		return new CategoryStat(0, 0);
 	}
 	
@@ -139,7 +146,9 @@ public final class MediaStoreUtils {
 					cursor.close();
 				}
 			}
-		} catch (Exception ignored) {}
+		} catch (Exception error) {
+			logger.error("Error querying category stat", error);
+		}
 		return new CategoryStat(0, 0);
 	}
 	
@@ -155,7 +164,9 @@ public final class MediaStoreUtils {
 					if (cursor.moveToFirst()) return cursor.getLong(0);
 				}
 			}
-		} catch (Exception ignored) {}
+		} catch (Exception error) {
+			logger.error("Error querying trashed count", error);
+		}
 		return 0;
 	}
 	
@@ -164,6 +175,7 @@ public final class MediaStoreUtils {
 	                                               int limitKind,
 	                                               @NonNull SortMode sortMode,
 	                                               int limit) {
+		logger.debug("queryRecentFiles", "Querying recent files, kind=" + limitKind + ", limit=" + limit);
 		List<FileEntry> entries = new ArrayList<>();
 		int perCollectionLimit = Math.max(0, limit);
 		if (limitKind == -1 || limitKind == KIND_VIDEO) {
@@ -240,7 +252,9 @@ public final class MediaStoreUtils {
 					cursor.close();
 				}
 			}
-		} catch (Exception ignored) {}
+		} catch (Exception error) {
+			logger.error("Error querying collection", error);
+		}
 		return entries;
 	}
 	

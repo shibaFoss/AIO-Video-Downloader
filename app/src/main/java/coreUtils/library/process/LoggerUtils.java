@@ -122,10 +122,6 @@ public final class LoggerUtils implements Serializable {
     CrashLogWriter.record(class_.getSimpleName(), msg);
   }
 
-  /**
-   * Logcat only — does NOT feed {@link CrashLogWriter#record}. For sinks like
-   * {@link CrashLogWriter} that must not create a logging feedback loop.
-   */
   public void logOnly(@NonNull String message) {
     Log.w(class_.getSimpleName(), toMessage(message));
   }

@@ -93,7 +93,7 @@ public final class CircularLoadingDialog {
 	
 	@NotNull
 	public CircularLoadingDialog enableFadeInAnimation() {
-		setDialogAnimation(R.style.style_dialog_window_slide_animation);
+		setDialogAnimation(R.style.style_dialog_window_fade_animation);
 		return this;
 	}
 	
@@ -103,7 +103,11 @@ public final class CircularLoadingDialog {
 			alertDialog.setOnDismissListener(dialogInterface -> {
 				close();
 				if (listener != null) {
-					listener.onDismiss(dialogInterface);
+					try {
+						listener.onDismiss(dialogInterface);
+					} catch (RuntimeException error) {
+						logger.error("Error in dialog dismiss listener", error);
+					}
 				}
 			});
 		}
@@ -174,14 +178,13 @@ public final class CircularLoadingDialog {
 	}
 	
 	private void enableBottomPosition() {
-		if (alertDialog.getWindow() != null) {
-			alertDialog.getWindow().setGravity(Gravity.BOTTOM);
-			WindowManager.LayoutParams params = alertDialog.getWindow().getAttributes();
-			params.y = 0;
-			alertDialog.getWindow().setAttributes(params);
-			alertDialog.getWindow().setBackgroundDrawableResource(R.color.color_transparent);
-			alertDialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
-				ViewGroup.LayoutParams.WRAP_CONTENT);
-		}
+		if (alertDialog == null || alertDialog.getWindow() == null) return;
+		alertDialog.getWindow().setGravity(Gravity.BOTTOM);
+		WindowManager.LayoutParams params = alertDialog.getWindow().getAttributes();
+		params.y = 0;
+		alertDialog.getWindow().setAttributes(params);
+		alertDialog.getWindow().setBackgroundDrawableResource(R.color.color_transparent);
+		alertDialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
+			ViewGroup.LayoutParams.WRAP_CONTENT);
 	}
 }

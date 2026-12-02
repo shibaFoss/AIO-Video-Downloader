@@ -239,10 +239,11 @@ public final class PopupMenuBuilder {
 		
 		int[] anchorLocation = new int[2];
 		anchor.getLocationOnScreen(anchorLocation);
+		int anchorX = anchorLocation[0];
 		int anchorY = anchorLocation[1];
 		int minX = bounds.left + endMarginInPx;
 		int maxX = Math.max(minX, bounds.right - popupWidth - endMarginInPx);
-		int xOffset = Math.min(Math.max(bounds.right - popupWidth - endMarginInPx, minX), maxX);
+		int xOffset = Math.min(Math.max(anchorX, minX), maxX);
 		int minY = bounds.top + endMarginInPx;
 		int maxY = Math.max(minY, bounds.bottom - popupHeight - endMarginInPx);
 		int yOffset = Math.min(Math.max(anchorY, minY), maxY);

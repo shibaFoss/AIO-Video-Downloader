@@ -33,28 +33,36 @@ public final class MessageDialogBuilder {
 	}
 	
 	public void close() {
-		getDialogBuilder().close();
+		if (dialogBuilder != null) dialogBuilder.close();
 	}
 	
 	public void show() {
-		getDialogBuilder().show();
+		if (dialogBuilder != null) dialogBuilder.show();
 	}
 	
 	@Nullable
 	private StylizedDialogBuilder setDialogMessage(@StringRes int stringId) {
-		View contentView = getDialogBuilder().getCustomContentView();
-		AppCompatTextView dialogMessage = contentView.findViewById(R.id.tvDialogMessage);
-		if (dialogMessage != null) {
-			dialogMessage.setText(stringId);
-		}
-		return getDialogBuilder();
+		StylizedDialogBuilder builder = getDialogBuilder();
+		if (builder == null) return null;
+		try {
+			View contentView = builder.getCustomContentView();
+			AppCompatTextView dialogMessage = contentView.findViewById(R.id.tvDialogMessage);
+			if (dialogMessage != null) {
+				dialogMessage.setText(stringId);
+			}
+		} catch (IllegalStateException ignored) {}
+		return builder;
 	}
 	
 	@Nullable
 	private StylizedDialogBuilder setDialogMessage(String message) {
-		View contentView = getDialogBuilder().getCustomContentView();
-		AppCompatTextView dialogMessage = contentView.findViewById(R.id.tvDialogMessage);
-		if (dialogMessage != null) dialogMessage.setText(StringHelper.text(dialogMessage, message));
-		return getDialogBuilder();
+		StylizedDialogBuilder builder = getDialogBuilder();
+		if (builder == null) return null;
+		try {
+			View contentView = builder.getCustomContentView();
+			AppCompatTextView dialogMessage = contentView.findViewById(R.id.tvDialogMessage);
+			if (dialogMessage != null) dialogMessage.setText(StringHelper.text(dialogMessage, message));
+		} catch (IllegalStateException ignored) {}
+		return builder;
 	}
 }

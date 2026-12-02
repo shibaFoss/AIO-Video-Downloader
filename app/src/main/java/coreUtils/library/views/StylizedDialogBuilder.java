@@ -111,8 +111,7 @@ public final class StylizedDialogBuilder {
 	public StylizedDialogBuilder setDialogMargin(@DimenRes int marginDp) {
 		BaseActivity<?> activity = weakActivityRef.get();
 		if (activity != null) {
-			dialogMarginPx = (int) (marginDp * activity.getResources()
-				.getDisplayMetrics().density);
+			dialogMarginPx = activity.getResources().getDimensionPixelSize(marginDp);
 		}
 		return this;
 	}
@@ -177,7 +176,11 @@ public final class StylizedDialogBuilder {
 	public StylizedDialogBuilder setDialogDismissListener(OnDismissListener listener) {
 		if (alertDialog != null && listener != null) {
 			alertDialog.setOnDismissListener(dialogInterface -> {
-				listener.onDismiss(dialogInterface);
+				try {
+					listener.onDismiss(dialogInterface);
+				} catch (RuntimeException error) {
+					logger.error("Error in dialog dismiss listener", error);
+				}
 				close();
 			});
 		}
@@ -208,7 +211,7 @@ public final class StylizedDialogBuilder {
 	public StylizedDialogBuilder setPositiveButtonIcon(@Nullable Drawable iconDrawable) {
 		if (dialogRootView != null) {
 			AppCompatTextView btnRight = dialogRootView.findViewById(R.id.btnDialogRightText);
-			if (btnRight != null) {
+			if (btnRight != null && iconDrawable != null) {
 				ViewsUtility.setLeftSideDrawable(btnRight, iconDrawable);
 			}
 		}
@@ -233,7 +236,11 @@ public final class StylizedDialogBuilder {
 			View btnContainer = dialogRootView.findViewById(R.id.btnDialogRight);
 			if (btnContainer != null) {
 				btnContainer.setOnClickListener(v -> {
-					listener.onClick(v);
+					try {
+						listener.onClick(v);
+					} catch (RuntimeException error) {
+						logger.error("Error in positive click listener", error);
+					}
 					if (shouldCloseAfterExecution) {
 						close();
 					}
@@ -278,7 +285,7 @@ public final class StylizedDialogBuilder {
 	public StylizedDialogBuilder setNegativeButtonIcon(@Nullable Drawable iconDrawable) {
 		if (dialogRootView != null) {
 			AppCompatTextView btnLeft = dialogRootView.findViewById(R.id.btnDialogLeftText);
-			if (btnLeft != null) {
+			if (btnLeft != null && iconDrawable != null) {
 				ViewsUtility.setLeftSideDrawable(btnLeft, iconDrawable);
 			}
 		}
@@ -304,7 +311,11 @@ public final class StylizedDialogBuilder {
 			View btnContainer = dialogRootView.findViewById(R.id.btnDialogLeft);
 			if (btnContainer != null) {
 				btnContainer.setOnClickListener(v -> {
-					listener.onClick(v);
+					try {
+						listener.onClick(v);
+					} catch (RuntimeException error) {
+						logger.error("Error in negative click listener", error);
+					}
 					if (shouldCloseAfterExecution) {
 						close();
 					}
@@ -357,7 +368,11 @@ public final class StylizedDialogBuilder {
 					btnClose.setOnClickListener(v -> close());
 				} else {
 					btnClose.setOnClickListener(v -> {
-						listener.onClick(v);
+						try {
+							listener.onClick(v);
+						} catch (RuntimeException error) {
+							logger.error("Error in close click listener", error);
+						}
 						close();
 					});
 				}
@@ -386,7 +401,8 @@ public final class StylizedDialogBuilder {
 		
 		if (activity != null && container != null) {
 			container.removeAllViews();
-			View childView = from(activity).inflate(childLayoutResId, container, true);
+			View childView = from(activity).inflate(childLayoutResId, container, false);
+			container.addView(childView);
 			this.weakCustomChildViewRef = new WeakReference<>(childView);
 		}
 		return this;

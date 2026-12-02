@@ -25,8 +25,8 @@ public final class TextViewsUtils {
 	
 	private static final LoggerUtils logger = LoggerUtils.from(TextViewsUtils.class);
 	
-  private TextViewsUtils(){}
-  
+	private TextViewsUtils() {}
+	
 	@NonNull
 	public static CharSequence normalizeTallSymbols(@NonNull final String originalText,
 	                                                final float reductionFactor) {

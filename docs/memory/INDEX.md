@@ -18,6 +18,9 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — dialogs** (`log/2026-12-02-dialogs-fixes.md`)
+  — `.scratch/dialogs/issues/01..10`; `enableFadeInAnimation`→fade; dismiss/click wrapped; null;
+  `anchorLocation[0]`; `setDialogMargin`→`getDimensionPixelSize`; `setCustomContentView` inflate+addView.
 - **2026-12-02 — `ViewsUtility`+`TextViewsUtils`** (`log/2026-12-02-views-fixes.md`)
   — `.scratch/views/issues/01..10`; logger tag; `normalizeTallSymbols` `setText`; null; `scaleBitmap`
   `Math.max(1)`; `.start()`; `isBlackThumbnail`; `fadeOutView`; `applyGradientSpan`; `Locale.ROOT`.
@@ -55,10 +58,6 @@ Newest first. Full entries in `docs/memory/log/`.
   post-shutdown `RejectedExecutionException` handling in `record()`, and synchronized `shutdown()`.
   Verified debug build passing (`6e54b67`).
 - **2026-12-02 — networks audit + fixes** (`log/2026-12-02-networks-audit-and-fixes.md`)
-  — audited and fixed all 4 files in `coreUtils/library/networks/` (`OkHttpClient` and
-  `HttpURLConnection` leaks, timeouts, `fetchWebPageContent` loop, URL/domain parsers,
-  `BaseApplication` null guards, `URLDomains` immutable `List`), adopted
-  `LogSanitizer.redactUrl` (updated `conventions.md` & `traps.md`), build passing (`7354924`).
 - **2026-12-02 — `ThreadTask` audit + fixes** (`log/2026-12-02-threadtask-audit-and-fix.md`)
   — `RunState`+`stateLock`, `Throwable`, lifecycle, `SynchronousQueue`, cancellation/timeout. 
   
@@ -92,8 +91,8 @@ Each is an observation read from disk, not a conclusion. Resolve by running some
    way. *Evidence: per-file count of the first indented line.*
 9. **The `views/` audit report was never written to disk** — conclusions in sessions +
    `.scratch/views/issues`. Mislabelled logger tag + `normalizeTallSymbols` not applying result
-   **fixed** (2026-12-02). Still open: slide style `enableFadeInAnimation`, `anchorLocation[0]`,
-   5 decisions. *Evidence: re-grep.*
+   **fixed**. `enableFadeInAnimation` slide-style + `anchorLocation[0]` **fixed**. 
+   Still open: 5 decisions. *Evidence: re-grep.*
 
 Carry these forward until they are resolved; delete a number when it is closed, and add
 the resolution to the `facts/` file it belongs to.

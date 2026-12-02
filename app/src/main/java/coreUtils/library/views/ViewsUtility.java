@@ -33,14 +33,13 @@ import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.IdRes;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 
 import com.bumptech.glide.Glide;
 import com.tubeaio.R;
-
-import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -421,8 +420,8 @@ public final class ViewsUtility {
 		fadeOutView(view, 300L, null);
 	}
 	
-	public static void loadThumbnailFromUrl(@NotNull String thumbnailUrl,
-	                                        @NotNull ImageView targetImageView,
+	public static void loadThumbnailFromUrl(@NonNull String thumbnailUrl,
+	                                        @NonNull ImageView targetImageView,
 	                                        @Nullable Integer placeHolderDrawableId,
 	                                        @Nullable OnDoneListener onDoneListener) {
 		if (thumbnailUrl.isEmpty()) return;
@@ -487,7 +486,7 @@ public final class ViewsUtility {
 		});
 	}
 	
-	public static Bitmap rotateBitmap(@NotNull Bitmap bitmap, float angle) {
+	public static Bitmap rotateBitmap(@NonNull Bitmap bitmap, float angle) {
 		if (bitmap.isRecycled()) return bitmap;
 		
 		Matrix matrix = new Matrix();
@@ -505,7 +504,7 @@ public final class ViewsUtility {
 	}
 	
 	@Nullable
-	public static Bitmap getThumbnailFromFile(@NotNull File targetFile,
+	public static Bitmap getThumbnailFromFile(@NonNull File targetFile,
 	                                          @Nullable String fallbackThumbUrl,
 	                                          int requiredThumbWidth) {
 		if (!targetFile.exists() || !targetFile.isFile()) return null;
@@ -574,7 +573,7 @@ public final class ViewsUtility {
 		return null;
 	}
 	
-	public static boolean loadApkIcon(@NotNull File apkFile,
+	public static boolean loadApkIcon(@NonNull File apkFile,
 	                                  @Nullable ImageView imageViewHolder,
 	                                  @Nullable Drawable defaultThumbDrawable,
 	                                  @Nullable Consumer<Bitmap> onApkIconFound) {
@@ -674,7 +673,7 @@ public final class ViewsUtility {
 		}
 	}
 	
-	public static Bitmap getBitmapFromFile(@NotNull File imageFile) {
+	public static Bitmap getBitmapFromFile(@NonNull File imageFile) {
 		try {
 			if (imageFile.exists() && imageFile.isFile()) {
 				return BitmapFactory.decodeFile(imageFile.getAbsolutePath());
@@ -687,7 +686,7 @@ public final class ViewsUtility {
 		}
 	}
 	
-	public static boolean isBlackThumbnail(@NotNull File targetImageFile) {
+	public static boolean isBlackThumbnail(@NonNull File targetImageFile) {
 		if (!targetImageFile.exists()) return false;
 		
 		try {
@@ -726,7 +725,7 @@ public final class ViewsUtility {
 		}
 	}
 	
-	public static Bitmap getBitmapFromThumbnailUrl(@NotNull String thumbnailUrl) {
+	public static Bitmap getBitmapFromThumbnailUrl(@NonNull String thumbnailUrl) {
 		if (thumbnailUrl.isEmpty()) return null;
 		
 		HttpURLConnection connection = null;
@@ -798,7 +797,7 @@ public final class ViewsUtility {
 		}
 	}
 	
-	public static Bitmap scaleBitmap(@NotNull Bitmap targetBitmap,
+	public static Bitmap scaleBitmap(@NonNull Bitmap targetBitmap,
 	                                 int requiredThumbWidth) {
 		if (requiredThumbWidth <= 0 ||
 			targetBitmap.getWidth() <= 0) {
@@ -825,7 +824,7 @@ public final class ViewsUtility {
 	}
 	
 	@Nullable
-	public static Bitmap extractAudioAlbumArt(@NotNull File audioFile) {
+	public static Bitmap extractAudioAlbumArt(@NonNull File audioFile) {
 		if (!audioFile.exists()) return null;
 		
 		try (MediaMetadataRetriever retriever = new MediaMetadataRetriever()) {
@@ -861,7 +860,7 @@ public final class ViewsUtility {
 		}
 	}
 	
-	public static void setTopCutoutHeight(@NotNull View view) {
+	public static void setTopCutoutHeight(@NonNull View view) {
 		WindowInsets rootWindowInsets = view.getRootWindowInsets();
 		if (rootWindowInsets == null) return;
 		
@@ -895,9 +894,9 @@ public final class ViewsUtility {
 		};
 	}
 	
-	public static void shrinkTextToFitView(@NotNull TextView textView,
-	                                       @NotNull String text,
-	                                       @NotNull String endMatch) {
+	public static void shrinkTextToFitView(@NonNull TextView textView,
+	                                       @NonNull String text,
+	                                       @NonNull String endMatch) {
 		int availableWidth = textView.getWidth()
 			- textView.getPaddingStart()
 			- textView.getPaddingEnd();
@@ -935,14 +934,14 @@ public final class ViewsUtility {
 		}
 	}
 	
-	public static void setTextColor(@NotNull TextView textView,
+	public static void setTextColor(@NonNull TextView textView,
 	                                int colorResId) {
 		Context context = textView.getContext();
 		int textColor = getColor(context, colorResId);
 		textView.setTextColor(textColor);
 	}
 	
-	public static void setLeftSideDrawable(@NotNull TextView textView,
+	public static void setLeftSideDrawable(@NonNull TextView textView,
 	                                       @DrawableRes int drawableResId) {
 		Context textViewContext = textView.getContext();
 		Drawable drawable = ContextCompat.getDrawable(textViewContext, drawableResId);
@@ -956,8 +955,8 @@ public final class ViewsUtility {
 		textView.setCompoundDrawables(drawable, null, null, null);
 	}
 	
-	public static void setLeftSideDrawable(@NotNull TextView textView,
-	                                       Drawable drawable) {
+	public static void setLeftSideDrawable(@NonNull TextView textView,
+	                                       @NonNull Drawable drawable) {
 		Context textViewContext = textView.getContext();
 		if (drawable != null) {
 			int intrinsicWidth = drawable.getIntrinsicWidth();
@@ -968,7 +967,7 @@ public final class ViewsUtility {
 		textView.setCompoundDrawables(drawable, null, null, null);
 	}
 	
-	public static void setRightSideDrawable(@NotNull TextView textView,
+	public static void setRightSideDrawable(@NonNull TextView textView,
 	                                        @DrawableRes int drawableResId,
 	                                        boolean keepExistingDrawables) {
 		Context context = textView.getContext();
@@ -993,8 +992,8 @@ public final class ViewsUtility {
 		}
 	}
 	
-	public static void setRightSideDrawable(@NotNull TextView textView,
-	                                        Drawable drawable,
+	public static void setRightSideDrawable(@NonNull TextView textView,
+	                                        @NonNull Drawable drawable,
 	                                        boolean keepExistingDrawables) {
 		Context context = textView.getContext();
 		if (drawable != null) {

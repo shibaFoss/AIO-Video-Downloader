@@ -7,7 +7,9 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 
-import java.util.Collections;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import java.util.List;
 
 public final class IntentHelpUtils {
@@ -16,13 +18,14 @@ public final class IntentHelpUtils {
   
   private IntentHelpUtils() {}
   
-  public static List<ResolveInfo> getMatchingActivities(Activity activity, Intent intent) {
-    if (intent == null || activity == null) return Collections.emptyList();
+  @NonNull
+  public static List<ResolveInfo> getMatchingActivities(@NonNull Activity activity,
+                                                        @NonNull Intent intent) {
     return activity.getPackageManager().queryIntentActivities(intent, 0);
   }
   
-  public static String getIntentData(Activity activity) {
-    if (activity == null) return null;
+  @Nullable
+  public static String getIntentData(@NonNull Activity activity) {
     Intent intent = activity.getIntent();
     if (intent == null) return null;
     
@@ -35,15 +38,15 @@ public final class IntentHelpUtils {
     return null;
   }
   
-  public static boolean canHandleIntent(Activity activity, Intent intent) {
-    if (intent == null || activity == null) return false;
+  public static boolean canHandleIntent(@NonNull Activity activity,
+                                        @NonNull Intent intent) {
     PackageManager packageManager = activity.getPackageManager();
     List<ResolveInfo> activities = packageManager.queryIntentActivities(intent, 0);
     return !activities.isEmpty();
   }
   
-  public static boolean startActivityIfPossible(Activity activity, Intent intent) {
-    if (intent == null || activity == null) return false;
+  public static boolean startActivityIfPossible(@NonNull Activity activity,
+                                                @NonNull Intent intent) {
     if (canHandleIntent(activity, intent)) {
       activity.startActivity(intent);
       return true;
@@ -51,15 +54,18 @@ public final class IntentHelpUtils {
     return false;
   }
   
-  public static String getPackageNameForIntent(Activity activity, Intent intent) {
-    if (intent == null || activity == null) return "";
+  @NonNull
+  public static String getPackageNameForIntent(@NonNull Activity activity,
+                                               @NonNull Intent intent) {
     PackageManager packageManager = activity.getPackageManager();
     List<ResolveInfo> activities = packageManager.queryIntentActivities(intent, 0);
     if (!activities.isEmpty()) return activities.get(0).activityInfo.packageName;
     return "";
   }
   
-  public static boolean openFacebookApp(Context context, String targetUrl, Runnable onError) {
+  public static boolean openFacebookApp(@NonNull Context context,
+                                        @Nullable String targetUrl,
+                                        @Nullable Runnable onError) {
     try {
       String url = (targetUrl != null) ? targetUrl : "https://www.facebook.com";
       Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
@@ -79,54 +85,69 @@ public final class IntentHelpUtils {
     }
   }
   
-  public static void openYouTubeApp(Context context, String url, Runnable onError) {
+  public static void openYouTubeApp(@NonNull Context context,
+                                    @Nullable String url,
+                                    @Nullable Runnable onError) {
     openAppWithUrl(context, (url != null ? url : "https://www.youtube.com"),
       "com.google.android.youtube", onError);
   }
   
-  public static void openInstagramApp(Context context, String url, Runnable onError) {
+  public static void openInstagramApp(@NonNull Context context,
+                                      @Nullable String url,
+                                      @Nullable Runnable onError) {
     openAppWithUrl(context, (url != null ? url : "http://instagram.com"),
       "com.instagram.android", onError);
   }
   
-  public static void openWhatsappApp(Context context, Runnable onError) {
+  public static void openWhatsappApp(@NonNull Context context,
+                                     @Nullable Runnable onError) {
     launchPackage(context, "com.whatsapp", "whatsapp", onError);
   }
   
-  public static void openYouTubeMusicApp(Context context, Runnable onError) {
+  public static void openYouTubeMusicApp(@NonNull Context context,
+                                         @Nullable Runnable onError) {
     launchPackage(context, "com.google.android.apps.youtube.music", "youtube music", onError);
   }
   
-  public static void openSoundCloudApp(Context context, Runnable onError) {
+  public static void openSoundCloudApp(@NonNull Context context,
+                                       @Nullable Runnable onError) {
     launchPackage(context, "com.soundcloud.android", "soundcloud", onError);
   }
   
-  public static void openPinterestApp(Context context, Runnable onError) {
+  public static void openPinterestApp(@NonNull Context context,
+                                      @Nullable Runnable onError) {
     launchPackage(context, "com.pinterest", "pinterest", onError);
   }
   
-  public static void openTikTokApp(Context context, Runnable onError) {
+  public static void openTikTokApp(@NonNull Context context,
+                                   @Nullable Runnable onError) {
     launchPackage(context, "com.zhiliaoapp.musically", "tiktok", onError);
   }
   
-  public static void openDailymotionApp(Context context, Runnable onError) {
+  public static void openDailymotionApp(@NonNull Context context,
+                                        @Nullable Runnable onError) {
     launchPackage(context, "com.dailymotion.dailymotion", "dailymotion", onError);
   }
   
-  public static void openRedditApp(Context context, Runnable onError) {
+  public static void openRedditApp(@NonNull Context context,
+                                   @Nullable Runnable onError) {
     launchPackage(context, "com.reddit.frontpage", "reddit", onError);
   }
   
-  public static void openXApp(Context context, Runnable onError) {
+  public static void openXApp(@NonNull Context context,
+                              @Nullable Runnable onError) {
     launchPackage(context, "com.twitter.android", "twitter", onError);
   }
   
-  public static void openTedTalksApp(Context context, Runnable onError) {
+  public static void openTedTalksApp(@NonNull Context context,
+                                     @Nullable Runnable onError) {
     launchPackage(context, "com.ted.android", "ted-talk", onError);
   }
   
-  private static void openAppWithUrl(Context context, String url,
-                                     String packageName, Runnable onError) {
+  private static void openAppWithUrl(@NonNull Context context,
+                                     @NonNull String url,
+                                     @NonNull String packageName,
+                                     @Nullable Runnable onError) {
     try {
       Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
       intent.setPackage(packageName);
@@ -142,8 +163,10 @@ public final class IntentHelpUtils {
     }
   }
   
-  private static void launchPackage(Context context, String packageName,
-                                    String logName, Runnable onError) {
+  private static void launchPackage(@NonNull Context context,
+                                    @NonNull String packageName,
+                                    @NonNull String logName,
+                                    @Nullable Runnable onError) {
     try {
       PackageManager pm = context.getPackageManager();
       Intent intent = pm.getLaunchIntentForPackage(packageName);

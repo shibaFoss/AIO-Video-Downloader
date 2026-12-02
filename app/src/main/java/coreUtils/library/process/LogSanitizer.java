@@ -22,6 +22,13 @@ public final class LogSanitizer {
 		if (url == null || url.isEmpty()) return url;
 		String result = url;
 		
+		String fragment = "";
+		final int fragmentStart = result.indexOf('#');
+		if (fragmentStart >= 0) {
+			fragment = result.substring(fragmentStart);
+			result = result.substring(0, fragmentStart);
+		}
+		
 		final int schemeEnd = result.indexOf("://");
 		if (schemeEnd >= 0) {
 			final int authorityStart = schemeEnd + 3;
@@ -33,7 +40,7 @@ public final class LogSanitizer {
 				: authorityEnd;
 			final int at = result.lastIndexOf('@', searchEnd - 1);
 			
-			if (at > authorityStart) {
+			if (at >= authorityStart) {
 				result = result.substring(0, authorityStart) +
 					REDACTED + result.substring(at);
 			}
@@ -42,16 +49,28 @@ public final class LogSanitizer {
 		result = redactPathSignatures(result);
 		
 		final int queryStart = result.indexOf('?');
-		if (queryStart < 0) return result;
+		if (queryStart >= 0) {
+			final String query = result.substring(queryStart + 1);
+			result = result.substring(0, queryStart)
+				+ "?"
+				+ redactQuery(query);
+		}
 		
-		final int fragmentStart = result.indexOf('#', queryStart);
-		final int queryEnd = fragmentStart < 0 ? result.length() : fragmentStart;
-		final String query = result.substring(queryStart + 1, queryEnd);
-		
-		return result.substring(0, queryStart)
-			+ "?"
-			+ redactQuery(query)
-			+ result.substring(queryEnd);
+		return sanitizeInline(result + redactFragment(fragment));
+	}
+	
+	@NonNull
+	private static String redactFragment(@NonNull String fragment) {
+		if (fragment.isEmpty()) return "";
+		final String body = fragment.substring(1);
+		if (body.indexOf('=') < 0) return fragment;
+		return "#" + redactQuery(body);
+	}
+	
+	@NonNull
+	private static String sanitizeInline(@Nullable String value) {
+		if (value == null) return "";
+		return value.replace("\r", " ").replace("\n", " ").replace("\t", " ");
 	}
 	
 	private static int findAuthorityEnd(@NonNull String url,
@@ -108,7 +127,7 @@ public final class LogSanitizer {
 		for (final Map.Entry<String, String> entry : headers.entrySet()) {
 			if (out.length() > 0) out.append(", ");
 			final String name = entry.getKey();
-			out.append(name).append(": ");
+			out.append(name == null ? "" : sanitizeInline(name)).append(": ");
 			if (isSensitiveHeader(name)) {
 				out.append(REDACTED);
 			} else {
@@ -117,7 +136,7 @@ public final class LogSanitizer {
 					out.append(REDACTED);
 				} else if (isExemptFromLengthLimit(name) ||
 					value.length() <= MAX_HEADER_VALUE_LENGTH) {
-					out.append(value);
+					out.append(sanitizeInline(value));
 				} else {
 					out.append(REDACTED);
 				}
@@ -126,7 +145,8 @@ public final class LogSanitizer {
 		return out.toString();
 	}
 	
-	private static boolean isExemptFromLengthLimit(@NonNull String name) {
+	private static boolean isExemptFromLengthLimit(@Nullable String name) {
+		if (name == null) return false;
 		final String lower = name.toLowerCase(Locale.ROOT);
 		return lower.equals("user-agent")
 			|| lower.equals("accept")
@@ -138,7 +158,8 @@ public final class LogSanitizer {
 			|| lower.equals("x-forwarded-for");
 	}
 	
-	private static boolean isSensitiveHeader(@NonNull String name) {
+	private static boolean isSensitiveHeader(@Nullable String name) {
+		if (name == null) return true;
 		final String lower = name.toLowerCase(Locale.ROOT);
 		for (String hint : SENSITIVE_HINTS) {
 			if (lower.contains(hint)) {
@@ -234,7 +255,7 @@ public final class LogSanitizer {
 				.append(message, urlEnd, end);
 			cursor = end;
 		}
-		return out.toString();
+		return sanitizeInline(out.toString());
 	}
 	
 	private static boolean isTrailingPunctuation(char c) {

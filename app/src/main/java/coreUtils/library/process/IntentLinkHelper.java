@@ -5,6 +5,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import coreUtils.library.networks.URLUtility;
 
 public final class IntentLinkHelper {
@@ -12,8 +15,9 @@ public final class IntentLinkHelper {
 	
 	private IntentLinkHelper() {}
 	
-	public static void openUrlInBrowser(Context context, String url) {
-		if (context == null || url == null || url.trim().isEmpty()) return;
+	public static void openUrlInBrowser(@NonNull Context context,
+	                                    @NonNull String url) {
+		if (url.trim().isEmpty()) return;
 		
 		Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
 		if (!(context instanceof Activity)) {
@@ -27,7 +31,8 @@ public final class IntentLinkHelper {
 		}
 	}
 	
-	public static String getIntentDataURI(Intent intent) {
+	@Nullable
+	public static String getIntentDataURI(@Nullable Intent intent) {
 		if (intent == null) return null;
 		String action = intent.getAction();
 		
@@ -54,16 +59,15 @@ public final class IntentLinkHelper {
 		return null;
 	}
 	
-	public static void openLinkInSystemBrowser(Context context, String webAddress) {
+	public static void openLinkInSystemBrowser(@NonNull Context context,
+	                                           @NonNull String webAddress) {
 		openLinkInSystemBrowser(context, webAddress, null);
 	}
 	
-	public static void openLinkInSystemBrowser(Context context,
-	                                           String webAddress,
-	                                           Runnable onFailed) {
-		if (context == null
-			|| webAddress == null
-			|| webAddress.trim().isEmpty()
+	public static void openLinkInSystemBrowser(@NonNull Context context,
+	                                           @NonNull String webAddress,
+	                                           @Nullable Runnable onFailed) {
+		if (webAddress.trim().isEmpty()
 			|| !URLUtility.isValidURL(webAddress)) {
 			if (onFailed != null) onFailed.run();
 			return;

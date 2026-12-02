@@ -79,7 +79,7 @@ public final class HashUtility {
 	public static boolean filesEqual(@NonNull File firstFile,
 	                                 @NonNull File secondFile) {
 		logger.debug("filesEqual", "Comparing files: " +
-      firstFile.getName() + " and " + secondFile.getName());
+			firstFile.getName() + " and " + secondFile.getName());
 		if (firstFile.length() != secondFile.length()) return false;
 		String ha = sha256(firstFile);
 		String hb = sha256(secondFile);

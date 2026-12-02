@@ -20,16 +20,6 @@ public final class RetryPolicy {
 		this.backoff = backoff;
 	}
 	
-	public boolean shouldRetry(int attempt) {
-		return attempt < maxAttempts - 1;
-	}
-	
-	public long delayMs(int attempt) {
-		return backoff.delayMs(baseDelayMs, attempt, maxDelayMs);
-	}
-	
-	public int maxAttempts() {return maxAttempts;}
-	
 	@NonNull
 	public static RetryPolicy exponential(int maxAttempts,
 	                                      long baseDelayMs,
@@ -43,4 +33,14 @@ public final class RetryPolicy {
 	public static RetryPolicy fixed(int maxAttempts, long delayMs) {
 		return new RetryPolicy(maxAttempts, delayMs, delayMs, Backoff.FIXED);
 	}
+	
+	public boolean shouldRetry(int attempt) {
+		return attempt < maxAttempts - 1;
+	}
+	
+	public long delayMs(int attempt) {
+		return backoff.delayMs(baseDelayMs, attempt, maxDelayMs);
+	}
+	
+	public int maxAttempts() {return maxAttempts;}
 }

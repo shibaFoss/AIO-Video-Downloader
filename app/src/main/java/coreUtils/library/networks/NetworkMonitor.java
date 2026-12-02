@@ -10,17 +10,10 @@ import androidx.annotation.NonNull;
 
 public final class NetworkMonitor {
 	
-	public interface Listener {
-		void onAvailable(@NonNull ConnectionType type);
-		
-		void onLost();
-		
-		void onTypeChanged(@NonNull ConnectionType type);
-	}
-	
-	@NonNull private final ConnectivityManager manager;
-	@NonNull private final Listener listener;
-	
+	@NonNull
+	private final ConnectivityManager manager;
+	@NonNull
+	private final Listener listener;
 	private final ConnectivityManager.NetworkCallback callback =
 		new ConnectivityManager.NetworkCallback() {
 			@Override
@@ -41,11 +34,11 @@ public final class NetworkMonitor {
 		};
 	
 	public NetworkMonitor(@NonNull Context context,
-                        @NonNull Listener listener) {
+	                      @NonNull Listener listener) {
 		Context app = context.getApplicationContext();
 		Context safe = app != null ? app : context;
 		this.manager = (ConnectivityManager)
-        safe.getSystemService(Context.CONNECTIVITY_SERVICE);
+			safe.getSystemService(Context.CONNECTIVITY_SERVICE);
 		this.listener = listener;
 	}
 	
@@ -69,5 +62,13 @@ public final class NetworkMonitor {
 		if (active == null) return ConnectionType.NONE;
 		NetworkCapabilities caps = manager.getNetworkCapabilities(active);
 		return caps == null ? ConnectionType.NONE : ConnectionType.fromCapabilities(caps);
+	}
+	
+	public interface Listener {
+		void onAvailable(@NonNull ConnectionType type);
+		
+		void onLost();
+		
+		void onTypeChanged(@NonNull ConnectionType type);
 	}
 }

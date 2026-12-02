@@ -11,8 +11,6 @@ public final class MediaFileClassifier {
 	
 	private MediaFileClassifier() {}
 	
-	public enum Kind {VIDEO, AUDIO, IMAGE, DOCUMENT, ARCHIVE, APK, OTHER}
-	
 	@NonNull
 	public static Kind classify(@Nullable String fileName) {
 		if (fileName == null) return Kind.OTHER;
@@ -43,4 +41,6 @@ public final class MediaFileClassifier {
 	public static boolean isImage(@NonNull File file) {
 		return FileStorageUtility.isImageByName(file.getName());
 	}
+	
+	public enum Kind {VIDEO, AUDIO, IMAGE, DOCUMENT, ARCHIVE, APK, OTHER}
 }

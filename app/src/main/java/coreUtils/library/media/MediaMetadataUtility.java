@@ -53,7 +53,8 @@ public final class MediaMetadataUtility {
 	
 	@Nullable
 	public static byte[] getEmbeddedArt(@NonNull File file) {
-		logger.debug("getEmbeddedArt", "Extracting embedded art for file: " + file.getAbsolutePath());
+		logger.debug("getEmbeddedArt",
+			"Extracting embedded art for file: " + file.getAbsolutePath());
 		try (MediaMetadataRetriever retriever = new MediaMetadataRetriever()) {
 			retriever.setDataSource(file.getAbsolutePath());
 			return retriever.getEmbeddedPicture();

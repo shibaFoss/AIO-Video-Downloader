@@ -22,9 +22,9 @@ import coreUtils.library.process.LoggerUtils;
 
 public final class MP4FileUtility {
 	
-	private static final LoggerUtils logger = LoggerUtils.from(MP4FileUtility.class);
 	public static final String TMP_MOOV_OPTIMIZED_PREFIX = "moov_optimize_";
 	public static final String TMP_MOOV_OPTIMIZED_SUFFIX = ".mp4";
+	private static final LoggerUtils logger = LoggerUtils.from(MP4FileUtility.class);
 	private static final int HEAD_SCAN_BYTES = 64 * 1024;
 	
 	private MP4FileUtility() {}

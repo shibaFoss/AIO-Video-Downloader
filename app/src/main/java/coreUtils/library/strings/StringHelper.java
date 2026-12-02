@@ -170,7 +170,8 @@ public final class StringHelper {
 		Resources resources = appContext.getResources();
 		try (
 			InputStream inputStream = resources.openRawResource(resourceId);
-			InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
+			InputStreamReader inputStreamReader = new InputStreamReader(inputStream,
+				StandardCharsets.UTF_8);
 			BufferedReader reader = new BufferedReader(inputStreamReader)
 		) {
 			String line;

@@ -21,7 +21,7 @@ public final class FilePermissions {
 	}
 	
 	public static boolean isReadWritable(@NonNull File file) {
-		return isReadable (file) && isWritable(file);
+		return isReadable(file) && isWritable(file);
 	}
 	
 	public static boolean setReadable(@NonNull File file, boolean readable) {

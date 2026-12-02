@@ -4,8 +4,6 @@ import java.util.List;
 
 public final class URLDomains {
 	
-	private URLDomains() {}
-	
 	public static final List<String> TOP_LEVEL_DOMAINS = List.of(
 		".com", ".net", ".org", ".io", ".co", ".biz", ".info", ".mobi", ".name", ".pro",
 		".tel", ".travel", ".xxx", ".aero", ".asia", ".cat", ".coop", ".jobs", ".museum",
@@ -35,4 +33,6 @@ public final class URLDomains {
 		".gov.in", ".gov.jp", ".gov.mx", ".gov.ru", ".gov.uk", ".co.uk", ".co.in",
 		".co.jp", ".co.za", ".co.nz", ".co.il", ".co.kr", ".africa", ".edu", ".gov", ".mil"
 	);
+	
+	private URLDomains() {}
 }

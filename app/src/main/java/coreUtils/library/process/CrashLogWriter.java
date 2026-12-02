@@ -23,30 +23,30 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
 public final class CrashLogWriter {
-
+  
   private static final LoggerUtils logger = LoggerUtils.from(CrashLogWriter.class);
-
+  
   private static final ExecutorService EXECUTOR = newSingleThreadExecutor();
   private static final long SHUTDOWN_TIMEOUT_MS = 5_000L;
-
+  
   private static volatile PrintWriter writer;
   private static volatile Context appContext;
   private static volatile boolean isUnderMaintenance = false;
   private static volatile boolean shuttingDown = false;
   @Nullable
   private static volatile String activeLogFileName;
-
+  
   private static final int MAX_FILE_COUNT = 20;
   private static final long MAX_DIR_SIZE_BYTES = 5L * 1024 * 1024;
-
-  private CrashLogWriter(){}
-
+  
+  private CrashLogWriter() {}
+  
   public static void init(@NonNull Context context) {
     Context applicationContext = context.getApplicationContext();
     CrashLogWriter.appContext = applicationContext != null ? applicationContext : context;
     cleanLogsIfNeeded();
   }
-
+  
   private static void cleanLogsIfNeeded() {
     ThreadTask.executeInBackground(() -> {
       Context context = appContext;
@@ -56,13 +56,13 @@ public final class CrashLogWriter {
         if (storageRoot == null) return;
         final File configDirectory = new File(storageRoot, "logs");
         if (!configDirectory.exists() || !configDirectory.isDirectory()) return;
-
+        
         synchronized (CrashLogWriter.class) {
           isUnderMaintenance = true;
           try {
             File[] files = configDirectory.listFiles();
             if (files == null || files.length == 0) return;
-
+            
             int fileCount = 0;
             long totalSize = 0;
             for (File file : files) {
@@ -71,14 +71,14 @@ public final class CrashLogWriter {
                 totalSize += file.length();
               }
             }
-
+            
             if (fileCount > MAX_FILE_COUNT || totalSize > MAX_DIR_SIZE_BYTES) {
               logger.logOnly("Log directory limit exceeded (files: " + fileCount +
                 ", size: " + totalSize + "). Clearing logs.");
-
+              
               String activeName = activeLogFileName;
               closeWriterQuietly();
-
+              
               for (File file : files) {
                 if (file.isFile() && !file.getName().equals(activeName)) {
                   boolean deleted = file.delete();
@@ -98,25 +98,25 @@ public final class CrashLogWriter {
       }
     });
   }
-
+  
   @Nullable
   private static synchronized PrintWriter getWriter() {
     if (writer != null) return writer;
-
+    
     Context context = appContext;
     if (context == null) {
       logger.logOnly("No application context available for crash logs");
       return null;
     }
     if (isUnderMaintenance) return null;
-
+    
     try {
       final File storageRoot = context.getCacheDir();
       if (storageRoot == null) {
         logger.logOnly("No cache directory available for logs");
         return null;
       }
-
+      
       final File configDirectory = new File(storageRoot, "logs");
       if (!configDirectory.exists() &&
         !configDirectory.mkdirs() && !configDirectory.isDirectory()) {
@@ -145,9 +145,9 @@ public final class CrashLogWriter {
     } catch (IOException | RuntimeException error) {
       logger.logOnly("Failed to open log file", error);
     }
-	  return writer;
+    return writer;
   }
-
+  
   public static void record(@Nullable String tag,
                             @Nullable String message) {
     if (shuttingDown || EXECUTOR.isShutdown()) return;
@@ -160,7 +160,7 @@ public final class CrashLogWriter {
       logger.logOnly("Crash log dropped", error);
     }
   }
-
+  
   public static void record(@Nullable String tag,
                             @Nullable String message,
                             @Nullable Throwable error) {
@@ -171,7 +171,7 @@ public final class CrashLogWriter {
     }
     record(tag, combined);
   }
-
+  
   private static synchronized void writeEntry(@Nullable String tag,
                                               @Nullable String message) {
     try {
@@ -188,7 +188,7 @@ public final class CrashLogWriter {
       logger.logOnly("Failed to record crash log", error);
     }
   }
-
+  
   public static void shutdown() {
     synchronized (CrashLogWriter.class) {
       if (shuttingDown) return;
@@ -198,7 +198,7 @@ public final class CrashLogWriter {
       } catch (RejectedExecutionException ignored) {
       }
     }
-
+    
     EXECUTOR.shutdown();
     try {
       if (!EXECUTOR.awaitTermination(SHUTDOWN_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
@@ -208,11 +208,11 @@ public final class CrashLogWriter {
       Thread.currentThread().interrupt();
       EXECUTOR.shutdownNow();
     }
-
+    
     closeWriterQuietly();
     appContext = null;
   }
-
+  
   private static synchronized void closeWriterQuietly() {
     PrintWriter current = writer;
     writer = null;
@@ -226,7 +226,7 @@ public final class CrashLogWriter {
       }
     }
   }
-
+  
   private static String stackTraceToString(Throwable error) {
     StringWriter stringWriter = new StringWriter();
     PrintWriter printWriter = new PrintWriter(stringWriter, true);

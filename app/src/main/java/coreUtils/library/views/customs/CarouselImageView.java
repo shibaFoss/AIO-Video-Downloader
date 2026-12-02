@@ -33,28 +33,16 @@ public final class CarouselImageView extends View {
 	private final List<Bitmap> bitmaps = new ArrayList<>();
 	private final List<String> imageUrls = new ArrayList<>();
 	private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-  private final Paint imagePaint = new Paint(
-    Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-  
-  private final int activeDotColor = Color.parseColor("#555555");
+	private final Paint imagePaint = new Paint(
+		Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+	
+	private final int activeDotColor = Color.parseColor("#555555");
 	private final int inactiveDotColor = Color.parseColor("#CCCCCC");
- 
+	
 	private final Scroller scroller;
 	private final GestureDetector gestureDetector;
 	private final int touchSlop;
 	private final int minFlingVelocity;
-  private VelocityTracker velocityTracker;
-  
-  private int currentIndex = 0;
-  private float scrollOffset = 0f;
-	private float downX;
-	private float lastX;
- 
-	private boolean isDragging = false;
-	private boolean autoScrollEnabled = true;
- 
-	private OnImageClickListener listener;
-	
 	private final Runnable autoScrollRunnable = new Runnable() {
 		@Override
 		public void run() {
@@ -63,6 +51,14 @@ public final class CarouselImageView extends View {
 			postDelayed(this, AUTO_SCROLL_DELAY);
 		}
 	};
+	private VelocityTracker velocityTracker;
+	private int currentIndex = 0;
+	private float scrollOffset = 0f;
+	private float downX;
+	private float lastX;
+	private boolean isDragging = false;
+	private boolean autoScrollEnabled = true;
+	private OnImageClickListener listener;
 	
 	public CarouselImageView(Context context, @Nullable AttributeSet attrs) {
 		super(context, attrs);

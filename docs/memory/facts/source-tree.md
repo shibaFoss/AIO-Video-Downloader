@@ -21,10 +21,13 @@ app/src/main/java/
 │       ├── math/              NumberUtility, UnitConverter
 │       ├── media/             MP4FileUtility, Vid2AudioConverter, MediaMetadataUtility, MimeTypeUtility
 │       ├── networks/          HttpClientProvider, NetworkUtils, URLDomains, URLUtility
-│       ├── process/           20 files: LoggerUtils, ThreadTask, LogSanitizer,
-│       │                      CrashLogWriter, FragNavigator, helpers
+│       ├── process/           26 files: LoggerUtils, ThreadTask, LogSanitizer,
+│       │                      CrashLogWriter, FragNavigator, ResourceProvider,
+│       │                      SystemServiceProvider, FeatureFlags, BuildInfo,
+│       │                      DependencyContainer, ServiceLocator, helpers
 │       ├── security/          HashUtility, KeystoreUtility, SecureRandomUtility
-│       ├── storage/           FileExtensions, FileStorageUtility, MediaStoreUtils
+│       ├── storage/           20 files: FileExtensions, FileStorageUtility, MediaStoreUtils,
+│       │                      PreferencesStore, SecurePreferences, file-manager utils
 │       ├── strings/           ClipboardHelper, StringHelper
 │       ├── text/              TextUtility, HtmlSanitizer
 │       ├── time/              TimeUtility
@@ -36,8 +39,11 @@ app/src/main/java/
 
 **54 Java files, 0 Kotlin files** as of 2026-12-01.
 
-- `views/` top level: `ActivityAnimator`, `CircularLoadingDialog`, `MessageDialogBuilder`,
-  `PopupMenuBuilder`, `StylizedDialogBuilder`, `TextViewsUtils`, `ViewsUtility`.
+- `views/` top level (24): `ActivityAnimator`, `CircularLoadingDialog`, `MessageDialogBuilder`,
+  `PopupMenuBuilder`, `StylizedDialogBuilder`, `TextViewsUtils`, `ViewsUtility`, `ViewBinding`,
+  `SafeViewModel`, `SavedState`, `SimpleListAdapter`, `DiffUtil`, `ItemTouchHelper`,
+  `SimpleOnItemClick`, `UiState`, `LoadingState`, `EmptyState`, `ErrorState`, `Paging`,
+  `SearchViewHelper`, `Theme`, `ColorUtility`, `DrawableUtility`, `IconUtility`.
 - `views/customs/`: `AutoFitGridLayoutManager`, `CarouselImageView`, `GridLayoutSpacing`,
   `GridSpacingDecoration`, `MediaProgressSeekBar`, `NonSwappableViewPager`,
   `StylizedToastView`, `VerticalProgressBar`.

@@ -39,6 +39,7 @@ public final class FileNode {
 	
 	@Nullable
 	public String extension() {
-    return FileStorageUtility.getFileExtension(file.getName()) == null ?
-      "" : FileStorageUtility.getFileExtension(file.getName());}
+		return FileStorageUtility.getFileExtension(file.getName()) == null ?
+			"" : FileStorageUtility.getFileExtension(file.getName());
+	}
 }

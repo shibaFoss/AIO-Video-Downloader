@@ -16,7 +16,7 @@ public final class NonSwappableViewPager extends ViewPager {
 	}
 	
 	public NonSwappableViewPager(@NonNull Context context,
-                               @Nullable AttributeSet attrs) {
+	                             @Nullable AttributeSet attrs) {
 		super(context, attrs);
 	}
 	

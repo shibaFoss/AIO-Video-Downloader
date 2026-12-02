@@ -18,6 +18,10 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-03 — memory refresh** (`log/2026-12-03-memory-refresh.md`)
+  — verified `39c58fc6` clean + `origin/nextgen-main`, toolchain, counts (`process 26`,`views 24`,
+  `storage 20`,`networks 14`,`media 4`,`concurrent 6`,`base 6`), `BaseApplication`, `BuildConfig`;
+  `source-tree` updated; `git push` auth note; build green. 
 - **2026-12-03 — library building blocks** (`log/2026-12-03-library-building-blocks.md`)
   — `.scratch/library-utils/issues/21..77`; process/`ServiceLocator`,networks,`storage`,`views`;
   `PreferencesStore`,`SecurePreferences`,file-manager,`RecyclerView`,`UiState`,`Theme`,...; 
@@ -50,18 +54,7 @@ Newest first. Full entries in `docs/memory/log/`.
   ordering, `@MainThread`/`requireMainThread`, `long` + `timeInMillis>0` + interval, `Cancellable`
   return + `cancel()` clears `pending`+observer, narrowed `cancelTimer`, `private TimeScheduler(){}`,
   `import com.tubeaio.R;`, `@Nullable`. Build green. (`TimeScheduler` still zero callers.)
-- **2026-12-02 — `CrashLogWriter` critical fixes** (`log/2026-12-02-crashlogwriter-fixes.md`)
-  — broke the `CrashLogWriter → LoggerUtils → record` infinite-recursion feedback loop via new
-  `LoggerUtils.logOnly`; null-safe `appContext` + `CrashLogWriter.init(this)` now called from
-  `BaseApplication.onCreate`; robust `shutdown()` (drain + close on executor + `shutdownNow`,
-  `writer=null`, no deadlock); synchronized cleanup honoring `isUnderMaintenance`, close-before-
-  purge, exclude active file, `mkdirs` race; `PrintWriter.checkError`, UTF-8, `Locale.US`,
-  non-hidden `crash_log_stream_` names; `record(tag,msg,throwable)` + `LoggerUtils.error`
-  persists stack traces; `volatile`, `logOnly`, `private CrashLogWriter(){}`, `import
-  com.tubeaio.R;`. Build green (`./gradlew :app:compileDebugJavaWithJavac --offline`).
-- **2026-12-02 — `CrashLogWriter` audit + fixes** (`log/2026-12-02-crashlogwriter-and-process-audits.md`)
-- **2026-12-02 — networks audit + fixes** (`log/2026-12-02-networks-audit-and-fixes.md`)
-- **2026-12-02 — `ThreadTask` audit + fixes** (`log/2026-12-02-threadtask-audit-and-fix.md`)
+
 ## Open items
 
 Each is an observation read from disk, not a conclusion. Resolve by running something.

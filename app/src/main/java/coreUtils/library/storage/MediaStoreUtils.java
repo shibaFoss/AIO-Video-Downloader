@@ -22,8 +22,6 @@ import coreUtils.library.process.LoggerUtils;
 
 public final class MediaStoreUtils {
 	
-	private static final LoggerUtils logger = LoggerUtils.from(MediaStoreUtils.class);
-	
 	public static final int KIND_VIDEO = 0;
 	public static final int KIND_AUDIO = 1;
 	public static final int KIND_IMAGE = 2;
@@ -31,7 +29,7 @@ public final class MediaStoreUtils {
 	public static final int KIND_DOCUMENT = 4;
 	public static final int KIND_APK = 5;
 	public static final int KIND_ARCHIVE = 6;
-	
+	private static final LoggerUtils logger = LoggerUtils.from(MediaStoreUtils.class);
 	private static final String[] SIZE_PROJECTION = {"COUNT(*) AS count", "SUM(size)"};
 	
 	private static final String[] DOCUMENT_MIME_TYPES = {
@@ -175,7 +173,8 @@ public final class MediaStoreUtils {
 	                                               int limitKind,
 	                                               @NonNull SortMode sortMode,
 	                                               int limit) {
-		logger.debug("queryRecentFiles", "Querying recent files, kind=" + limitKind + ", limit=" + limit);
+		logger.debug("queryRecentFiles",
+			"Querying recent files, kind=" + limitKind + ", limit=" + limit);
 		List<FileEntry> entries = new ArrayList<>();
 		int perCollectionLimit = Math.max(0, limit);
 		if (limitKind == -1 || limitKind == KIND_VIDEO) {
@@ -240,10 +239,12 @@ public final class MediaStoreUtils {
 						entry.kind = kind;
 						entry.displayName = cursor.getString(IDX_NAME);
 						entry.sizeBytes = cursor.isNull(IDX_SIZE) ? 0 : cursor.getLong(IDX_SIZE);
-						entry.dateAddedSeconds = cursor.isNull(IDX_DATE) ? 0 : cursor.getLong(IDX_DATE);
+						entry.dateAddedSeconds = cursor.isNull(IDX_DATE) ? 0 :
+							cursor.getLong(IDX_DATE);
 						entry.mimeType = cursor.getString(IDX_MIME);
 						entry.path = cursor.getString(IDX_PATH);
-						entry.durationMs = cursor.isNull(IDX_DURATION) ? 0 : cursor.getLong(IDX_DURATION);
+						entry.durationMs = cursor.isNull(IDX_DURATION) ? 0 :
+							cursor.getLong(IDX_DURATION);
 						entry.width = cursor.isNull(IDX_WIDTH) ? 0 : cursor.getInt(IDX_WIDTH);
 						entry.height = cursor.isNull(IDX_HEIGHT) ? 0 : cursor.getInt(IDX_HEIGHT);
 						entries.add(entry);

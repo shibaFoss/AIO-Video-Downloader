@@ -6,27 +6,54 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 
 import java.lang.ref.WeakReference;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public final class ThreadTask<TaskResult, ProgressType> {
 	
 	private static final Handler UI_HANDLER = new Handler(Looper.getMainLooper());
-	private static final ExecutorService SHARED_EXECUTOR;
+	private static final long KEEP_ALIVE_SECONDS = 60L;
+	private static final ExecutorService SHARED_EXECUTOR = createSharedExecutor();
 	
-	static {
-		int threadPoolSize = Math.max(2, Runtime.getRuntime().availableProcessors());
-		SHARED_EXECUTOR = Executors.newFixedThreadPool(threadPoolSize);
+	private static ExecutorService createSharedExecutor() {
+		AtomicInteger threadCounter = new AtomicInteger(1);
+		ThreadFactory threadFactory = runnable -> {
+			Thread thread = new Thread(runnable, "ThreadTask-worker-" +
+				threadCounter.getAndIncrement());
+			thread.setDaemon(true);
+			return thread;
+		};
+		return new ThreadPoolExecutor(
+			0,
+			Integer.MAX_VALUE,
+			KEEP_ALIVE_SECONDS,
+			TimeUnit.SECONDS,
+			new SynchronousQueue<>(),
+			threadFactory
+		);
 	}
 	
+	private static final class RunState {
+		final AtomicBoolean cancelled = new AtomicBoolean(false);
+		final AtomicBoolean timedOut = new AtomicBoolean(false);
+		final AtomicBoolean terminated = new AtomicBoolean(false);
+		Runnable timeoutRunnable;
+	}
+	
+	private final Object stateLock = new Object();
 	private final LoggerUtils logger = LoggerUtils.from(getClass());
 	private final AtomicBoolean cancelled = new AtomicBoolean(false);
 	private BackgroundTask<TaskResult, ProgressType> backgroundTask;
@@ -34,11 +61,11 @@ public final class ThreadTask<TaskResult, ProgressType> {
 	private ProgressUpdateTask<ProgressType> progressTask;
 	private ErrorTask errorTask;
 	private boolean callbacksReleased = false;
+	private boolean lifecycleDestroyed = false;
 	private ExecutorService executorService;
 	private FutureTask<?> backgroundFutureTask;
-	private TaskResult result;
+	private RunState currentRun;
 	private long maxExecutionTimeMs = 0;
-	private Runnable timeoutRunnable;
 	private DefaultLifecycleObserver lifecycleObserver;
 	private WeakReference<LifecycleOwner> lifecycleOwnerRef;
 	
@@ -62,11 +89,20 @@ public final class ThreadTask<TaskResult, ProgressType> {
 					+ "Use executeInBackgroundAndWait or executeOnMainThread "
 					+ "(fire-and-forget) instead.");
 		}
+		if (timeoutMs < 0) {
+			throw new IllegalArgumentException("timeoutMs must be >= 0");
+		}
 		FutureTask<T> future = new FutureTask<>(task);
 		UI_HANDLER.post(future);
-		return timeoutMs > 0
-			? future.get(timeoutMs, TimeUnit.MILLISECONDS)
-			: future.get();
+		try {
+			return timeoutMs > 0
+				? future.get(timeoutMs, TimeUnit.MILLISECONDS)
+				: future.get();
+		} catch (TimeoutException | InterruptedException error) {
+			future.cancel(true);
+			UI_HANDLER.removeCallbacks(future);
+			throw error;
+		}
 	}
 	
 	public static <T> T executeOnMainThreadAndWait(
@@ -76,10 +112,18 @@ public final class ThreadTask<TaskResult, ProgressType> {
 	
 	public static <T> T executeInBackgroundAndWait(
 		@NonNull Callable<T> task, long timeoutMs) throws Exception {
+		if (timeoutMs < 0) {
+			throw new IllegalArgumentException("timeoutMs must be >= 0");
+		}
 		Future<T> future = SHARED_EXECUTOR.submit(task);
-		return timeoutMs > 0
-			? future.get(timeoutMs, TimeUnit.MILLISECONDS)
-			: future.get();
+		try {
+			return timeoutMs > 0
+				? future.get(timeoutMs, TimeUnit.MILLISECONDS)
+				: future.get();
+		} catch (TimeoutException | InterruptedException error) {
+			future.cancel(true);
+			throw error;
+		}
 	}
 	
 	public static <T> T executeInBackgroundAndWait(
@@ -88,157 +132,307 @@ public final class ThreadTask<TaskResult, ProgressType> {
 	}
 	
 	public void observeLifecycle(@NonNull LifecycleOwner owner) {
-		LifecycleOwner previousOwner =
-			lifecycleOwnerRef != null ? lifecycleOwnerRef.get() : null;
-		
-		if (previousOwner != null && lifecycleObserver != null) {
-			previousOwner.getLifecycle().removeObserver(lifecycleObserver);
-		}
-		
-		lifecycleOwnerRef = new WeakReference<>(owner);
-		lifecycleObserver = new DefaultLifecycleObserver() {
+		LifecycleOwner previousOwner;
+		DefaultLifecycleObserver previousObserver;
+		DefaultLifecycleObserver newObserver = new DefaultLifecycleObserver() {
 			@Override
-			public void onDestroy(@NonNull LifecycleOwner owner) {
+			public void onDestroy(@NonNull LifecycleOwner destroyedOwner) {
 				cancel();
-				owner.getLifecycle().removeObserver(this);
-				lifecycleObserver = null;
-				lifecycleOwnerRef = null;
 				logger.debug("ThreadTask auto-cancelled by lifecycle.");
 			}
 		};
 		
-		owner.getLifecycle().addObserver(lifecycleObserver);
-	}
-	
-	public void start() {
-		if (backgroundFutureTask != null && !backgroundFutureTask.isDone()) {
-			logger.warning("Task already running");
-			return;
+		synchronized (stateLock) {
+			previousOwner = lifecycleOwnerRef != null ? lifecycleOwnerRef.get() : null;
+			previousObserver = lifecycleObserver;
+			lifecycleDestroyed = false;
+			lifecycleOwnerRef = new WeakReference<>(owner);
+			lifecycleObserver = newObserver;
 		}
 		
-		final BackgroundTask<TaskResult, ProgressType> taskInstance = backgroundTask;
-		if (taskInstance == null) {
-			logger.error("Cannot start: BackgroundTask is null.");
-			return;
+		if (previousOwner != null && previousObserver != null) {
+			removeLifecycleObserver(previousOwner, previousObserver);
 		}
 		
-		cancelInternal(false);
-		cancelled.set(false);
-		result = null;
-		
-		if (maxExecutionTimeMs > 0) {
-			timeoutRunnable = () -> {
-				if (!cancelled.get()) {
-					logger.warning("Task timed out. Cancelling...");
-					String message = "Task timeout after " + maxExecutionTimeMs + " ms";
-					RuntimeException timeoutException = new RuntimeException(message);
-					deliverError(timeoutException);
-					UI_HANDLER.post(this::cancel);
+		executeOnMainThread(() -> {
+			synchronized (stateLock) {
+				if (lifecycleObserver != newObserver) {
+					return;
 				}
-			};
-			
-			UI_HANDLER.postDelayed(timeoutRunnable, maxExecutionTimeMs);
-		}
-		
-		Runnable taskRunnable = () -> {
-			try {
-				if (cancelled.get()) return;
-				result = taskInstance.runInBackground(progress -> {
-					if (!cancelled.get()) {
-						deliverProgress(progress);
+			}
+			if (owner.getLifecycle().getCurrentState() == Lifecycle.State.DESTROYED) {
+				synchronized (stateLock) {
+					if (lifecycleObserver == newObserver) {
+						lifecycleObserver = null;
+						lifecycleOwnerRef = null;
+						lifecycleDestroyed = true;
 					}
-				});
-				
-				if (!cancelled.get()) {
-					deliverResult();
 				}
-				
-			} catch (Exception error) {
-				logger.error("ThreadTask execution failed.", error);
-				if (!cancelled.get()) {
-					deliverError(error);
-				}
-			} finally {
-				cleanupTimeout();
+				cancel();
+				return;
 			}
-		};
-		
-		ExecutorService executor = executorService != null
-			? executorService : SHARED_EXECUTOR;
-		
-		backgroundFutureTask = new FutureTask<>(taskRunnable, null);
-		executor.submit(backgroundFutureTask);
-	}
-	
-	private void deliverResult() {
-		UI_HANDLER.post(() -> {
-			if (cancelled.get()) return;
-			ResultTask<TaskResult> task = resultTask;
-			if (task != null) {
-				task.onResult(result);
-			} else if (callbacksReleased) {
-				logger.warning("Result callback was released before it could run.");
-			}
-			releaseCallbacks();
+			owner.getLifecycle().addObserver(newObserver);
 		});
 	}
 	
-	private void deliverProgress(ProgressType progress) {
+	public void start() {
+		final BackgroundTask<TaskResult, ProgressType> taskInstance;
+		final ExecutorService executor;
+		final FutureTask<?> futureTask;
+		final RunState run;
+		
+		synchronized (stateLock) {
+			if (lifecycleDestroyed) {
+				logger.debug("Cannot start: lifecycle owner is already destroyed.");
+				return;
+			}
+			
+			if (backgroundFutureTask != null && !backgroundFutureTask.isDone()) {
+				logger.warning("Task already running");
+				return;
+			}
+			
+			taskInstance = this.backgroundTask;
+			if (taskInstance == null) {
+				logger.error("Cannot start: BackgroundTask is null.");
+				return;
+			}
+			
+			if (currentRun != null) {
+				currentRun.cancelled.set(true);
+				currentRun.terminated.set(true);
+				cleanupTimeoutLocked(currentRun);
+			}
+			
+			cancelled.set(false);
+			run = new RunState();
+			currentRun = run;
+			
+			long timeoutMs = this.maxExecutionTimeMs;
+			if (timeoutMs > 0) {
+				run.timeoutRunnable = () -> handleTimeout(run, timeoutMs);
+				UI_HANDLER.postDelayed(run.timeoutRunnable, timeoutMs);
+			}
+			
+			executor = this.executorService != null ? this.executorService : SHARED_EXECUTOR;
+			futureTask = new FutureTask<>(() -> runBackgroundWork(taskInstance, run), null);
+			this.backgroundFutureTask = futureTask;
+		}
+		
+		try {
+			executor.submit(futureTask);
+		} catch (RuntimeException | Error submitError) {
+			run.terminated.set(true);
+			cleanupRunResources(run);
+			throw submitError;
+		}
+	}
+	
+	private void runBackgroundWork(
+		@NonNull BackgroundTask<TaskResult, ProgressType> taskInstance,
+		@NonNull RunState run) {
+		try {
+			if (run.cancelled.get() || run.timedOut.get() || run.terminated.get() ||
+				Thread.currentThread().isInterrupted()) {
+				if (run.terminated.compareAndSet(false, true)) {
+					cleanupRunResources(run);
+					releaseCallbacksIfCurrent(run);
+				}
+				return;
+			}
+			
+			TaskResult taskResult = taskInstance.runInBackground(progress -> {
+				if (!run.cancelled.get() && !run.timedOut.get() && !run.terminated.get()) {
+					deliverProgress(run, progress);
+				}
+			});
+			
+			if (run.cancelled.get() || run.timedOut.get() ||
+				Thread.currentThread().isInterrupted()) {
+				if (run.terminated.compareAndSet(false, true)) {
+					cleanupRunResources(run);
+					releaseCallbacksIfCurrent(run);
+				}
+				return;
+			}
+			
+			if (run.terminated.compareAndSet(false, true)) {
+				cleanupRunResources(run);
+				deliverResult(run, taskResult);
+			}
+		} catch (Throwable error) {
+			if (run.cancelled.get() || run.timedOut.get() || run.terminated.get() ||
+				Thread.currentThread().isInterrupted()) {
+				if (run.terminated.compareAndSet(false, true)) {
+					cleanupRunResources(run);
+					releaseCallbacksIfCurrent(run);
+				}
+				logger.debug("ThreadTask stopped during execution.");
+				return;
+			}
+			logger.error("ThreadTask execution failed.", error);
+			if (run.terminated.compareAndSet(false, true)) {
+				cleanupRunResources(run);
+				deliverError(run, error);
+			}
+		}
+	}
+	
+	private void handleTimeout(@NonNull RunState run, long timeoutMs) {
+		FutureTask<?> futureToCancel;
+		synchronized (stateLock) {
+			if (currentRun != run || run.cancelled.get() ||
+				!run.terminated.compareAndSet(false, true)) {
+				return;
+			}
+			run.timedOut.set(true);
+			cancelled.set(true);
+			run.timeoutRunnable = null;
+			futureToCancel = backgroundFutureTask;
+			backgroundFutureTask = null;
+		}
+		
+		logger.warning("Task timed out. Cancelling...");
+		if (futureToCancel != null) {
+			futureToCancel.cancel(true);
+		}
+		detachLifecycleObserver();
+		deliverError(run, new RuntimeException("Task timeout after " + timeoutMs + " ms"));
+	}
+	
+	private void deliverResult(@NonNull RunState run, @Nullable TaskResult taskResult) {
 		UI_HANDLER.post(() -> {
-			if (cancelled.get()) return;
-			ProgressUpdateTask<ProgressType> task = progressTask;
+			ResultTask<TaskResult> task;
+			boolean wasReleased;
+			synchronized (stateLock) {
+				if (currentRun != run || run.cancelled.get() || run.timedOut.get()) {
+					return;
+				}
+				task = resultTask;
+				wasReleased = callbacksReleased;
+				releaseCallbacksLocked();
+			}
+			if (task != null) {
+				task.onResult(taskResult);
+			} else if (wasReleased) {
+				logger.warning("Result callback was released before it could run.");
+			}
+		});
+	}
+	
+	private void deliverProgress(@NonNull RunState run, @Nullable ProgressType progress) {
+		UI_HANDLER.post(() -> {
+			ProgressUpdateTask<ProgressType> task;
+			boolean wasReleased;
+			synchronized (stateLock) {
+				if (currentRun != run || run.cancelled.get() || run.timedOut.get()) {
+					return;
+				}
+				task = progressTask;
+				wasReleased = callbacksReleased;
+			}
 			if (task != null) {
 				task.onProgressUpdate(progress);
-			} else if (callbacksReleased) {
+			} else if (wasReleased) {
 				logger.warning("Progress callback was released before it could run.");
 			}
 		});
 	}
 	
-	private void deliverError(@NonNull Throwable error) {
+	private void deliverError(@NonNull RunState run, @NonNull Throwable error) {
 		UI_HANDLER.post(() -> {
-			ErrorTask task = errorTask;
+			ErrorTask task;
+			boolean wasReleased;
+			synchronized (stateLock) {
+				if (currentRun != run || run.cancelled.get()) {
+					return;
+				}
+				task = errorTask;
+				wasReleased = callbacksReleased;
+				releaseCallbacksLocked();
+			}
 			if (task != null) {
 				task.onError(error);
-			} else if (callbacksReleased) {
+			} else if (wasReleased) {
 				logger.warning("Error callback was released before it could run.");
 			}
-			releaseCallbacks();
 		});
 	}
 	
 	public void cancel() {
-		cancelInternal(true);
-	}
-	
-	private void cancelInternal(boolean clearCallbacks) {
-		cancelled.set(true);
-		
-		if (backgroundFutureTask != null) {
-			backgroundFutureTask.cancel(true);
+		FutureTask<?> futureToCancel;
+		synchronized (stateLock) {
+			cancelled.set(true);
+			if (currentRun != null) {
+				currentRun.cancelled.set(true);
+				currentRun.terminated.set(true);
+				cleanupTimeoutLocked(currentRun);
+			}
+			futureToCancel = backgroundFutureTask;
 			backgroundFutureTask = null;
+			backgroundTask = null;
+			releaseCallbacksLocked();
 		}
 		
-		cleanupTimeout();
-		result = null;
-		
-		if (clearCallbacks) {
-			backgroundTask = null;
-			releaseCallbacks();
+		if (futureToCancel != null) {
+			futureToCancel.cancel(true);
+		}
+		detachLifecycleObserver();
+	}
+	
+	private void cleanupRunResources(@NonNull RunState run) {
+		synchronized (stateLock) {
+			cleanupTimeoutLocked(run);
+			if (currentRun == run) {
+				backgroundFutureTask = null;
+			}
+		}
+		detachLifecycleObserver();
+	}
+	
+	private void releaseCallbacksIfCurrent(@NonNull RunState run) {
+		synchronized (stateLock) {
+			if (currentRun == run) {
+				releaseCallbacksLocked();
+			}
 		}
 	}
 	
-	private void releaseCallbacks() {
+	private void detachLifecycleObserver() {
+		LifecycleOwner owner;
+		DefaultLifecycleObserver observer;
+		synchronized (stateLock) {
+			if (lifecycleObserver == null) {
+				lifecycleOwnerRef = null;
+				return;
+			}
+			owner = lifecycleOwnerRef != null ? lifecycleOwnerRef.get() : null;
+			observer = lifecycleObserver;
+			lifecycleObserver = null;
+			lifecycleOwnerRef = null;
+		}
+		if (owner != null && observer != null) {
+			removeLifecycleObserver(owner, observer);
+		}
+	}
+	
+	private static void removeLifecycleObserver(
+		@NonNull LifecycleOwner owner,
+		@NonNull DefaultLifecycleObserver observer) {
+		executeOnMainThread(() -> owner.getLifecycle().removeObserver(observer));
+	}
+	
+	private void releaseCallbacksLocked() {
 		resultTask = null;
 		progressTask = null;
 		errorTask = null;
 		callbacksReleased = true;
 	}
 	
-	private void cleanupTimeout() {
-		if (timeoutRunnable != null) {
-			UI_HANDLER.removeCallbacks(timeoutRunnable);
-			timeoutRunnable = null;
+	private void cleanupTimeoutLocked(@NonNull RunState run) {
+		if (run.timeoutRunnable != null) {
+			UI_HANDLER.removeCallbacks(run.timeoutRunnable);
+			run.timeoutRunnable = null;
 		}
 	}
 	
@@ -247,30 +441,42 @@ public final class ThreadTask<TaskResult, ProgressType> {
 	}
 	
 	public void setBackgroundTask(@Nullable BackgroundTask<TaskResult, ProgressType> task) {
-		this.backgroundTask = task;
+		synchronized (stateLock) {
+			this.backgroundTask = task;
+		}
 	}
 	
 	public void setResultTask(@Nullable ResultTask<TaskResult> task) {
-		this.resultTask = task;
-		this.callbacksReleased = false;
+		synchronized (stateLock) {
+			this.resultTask = task;
+			this.callbacksReleased = false;
+		}
 	}
 	
 	public void setProgressUpdateTask(@Nullable ProgressUpdateTask<ProgressType> task) {
-		this.progressTask = task;
-		this.callbacksReleased = false;
+		synchronized (stateLock) {
+			this.progressTask = task;
+			this.callbacksReleased = false;
+		}
 	}
 	
 	public void setErrorTask(@Nullable ErrorTask task) {
-		this.errorTask = task;
-		this.callbacksReleased = false;
+		synchronized (stateLock) {
+			this.errorTask = task;
+			this.callbacksReleased = false;
+		}
 	}
 	
 	public void setMaxExecutionTimeMs(long ms) {
-		this.maxExecutionTimeMs = ms;
+		synchronized (stateLock) {
+			this.maxExecutionTimeMs = ms;
+		}
 	}
 	
 	public void setExecutorService(@NonNull ExecutorService executorService) {
-		this.executorService = executorService;
+		synchronized (stateLock) {
+			this.executorService = executorService;
+		}
 	}
 	
 	public interface BackgroundTask<Result, Progress> {

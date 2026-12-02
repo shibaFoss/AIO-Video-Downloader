@@ -18,6 +18,11 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — `ThreadTask` audit + fixes** (`log/2026-12-02-threadtask-audit-and-fix.md`)
+  — audited `ThreadTask.java` and fixed per-run state isolation (`RunState` + `stateLock`),
+  `Throwable` error delivery (closes open item 10), main-thread `Lifecycle` attach/detach with
+  `DESTROYED` guard, cached `ThreadPoolExecutor` (`SynchronousQueue`), and cancellation/timeout
+  handling in `*AndWait` helpers. Debug build verified passing.
 - **2026-12-02 — media class audits + fixes** (`log/2026-12-02-media-class-audits.md`)
   — `MP4FileUtility` and `Vid2AudioConverter` audited (neither leaks memory; both have **zero
   callers**) and fixed: non-destructive MP4 swap with validation before it, moov-before-mdat
@@ -60,12 +65,6 @@ Each is an observation read from disk, not a conclusion. Resolve by running some
    session. Four findings were re-verified still present (mislabelled logger tag, slide
    style used by `enableFadeInAnimation`, unused `anchorLocation[0]`, `normalizeTallSymbols`
    never applying its result); five need a user decision. *Evidence: re-grep this session.*
-10. **`ThreadTask` catches `Exception`, not `Throwable`.** A background task that dies with an
-    `Error` (an OOM, say) never delivers `onFailure`, and its callbacks — hence the
-    `ConversionListener` holding an Activity — stay referenced until `onDestroy` fires
-    `cancel()`, or forever if the owner was `null`. Found while auditing `Vid2AudioConverter`;
-    the fix belongs in `process/ThreadTask.java`, which no audit has covered yet.
-    *Evidence: the `catch` clause of the task runnable in `ThreadTask.start()`.*
 
 Carry these forward until they are resolved; delete a number when it is closed, and add
 the resolution to the `facts/` file it belongs to.

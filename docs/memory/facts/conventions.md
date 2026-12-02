@@ -57,6 +57,12 @@ auth header should go through it. Not yet enforced anywhere.
 Built via `new ThreadTask.Builder<In, Out>()…`, with `ThreadTask.ProgressCallback<Out>` for
 progress. Used by 5 files as of 2026-12-01; `Vid2AudioConverter` is the worked example.
 
+As of 2026-12-02, `ThreadTask` isolates each run with a per-run `RunState` under `stateLock`,
+catches `Throwable` (delivering `onError` and releasing callbacks even on `Error`), dispatches
+`Lifecycle` observer attach/detach to the main thread (and skips `start()` if the owner is
+already `DESTROYED`), and uses a cached daemon `ThreadPoolExecutor` (`SynchronousQueue`) for
+`SHARED_EXECUTOR`.
+
 **Zero** occurrences of `AsyncTask` or `new Thread(` in the tree. Do not introduce either,
 or a new executor abstraction, while `ThreadTask` is the house answer.
 

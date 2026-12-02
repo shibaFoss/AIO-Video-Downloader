@@ -16,6 +16,8 @@ import androidx.annotation.StringRes;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.Locale;
 import java.util.Random;
 
@@ -26,6 +28,7 @@ import coreUtils.library.process.LoggerUtils;
 public final class StringHelper {
 	
 	private static final LoggerUtils logger = LoggerUtils.from(StringHelper.class);
+	private static final Random SECURE_RANDOM = new SecureRandom();
 	
 	private StringHelper() {}
 	
@@ -38,6 +41,7 @@ public final class StringHelper {
 	@NonNull
 	public static String getText(@StringRes int resId) {
 		BaseApplication appContext = BaseApplication.getInstance();
+		if (appContext == null) return "";
 		Context localizedContext = LocaleHelper.applySavedLanguage(appContext);
 		return localizedContext.getString(resId);
 	}
@@ -45,17 +49,19 @@ public final class StringHelper {
 	@NonNull
 	public static String getText(@StringRes int resId, @NonNull Object... args) {
 		BaseApplication appContext = BaseApplication.getInstance();
+		if (appContext == null) return "";
 		Context localizedContext = LocaleHelper.applySavedLanguage(appContext);
 		return localizedContext.getString(resId, args);
 	}
 	
 	@NonNull
 	public static String generateRandomString(int length, @NonNull String characters) {
+		if (length <= 0) return "";
+		if (characters == null || characters.isEmpty()) return "";
 		StringBuilder builder = new StringBuilder(length);
-		Random random = new Random();
 		
 		for (int i = 0; i < length; i++) {
-			int index = random.nextInt(characters.length());
+			int index = SECURE_RANDOM.nextInt(characters.length());
 			builder.append(characters.charAt(index));
 		}
 		return builder.toString();
@@ -64,6 +70,7 @@ public final class StringHelper {
 	@Nullable
 	public static String safeCutString(@Nullable String input, int maxLength) {
 		if (input == null) return null;
+		if (maxLength < 0) return null;
 		int codePointCount = input.codePointCount(0, input.length());
 		if (codePointCount <= maxLength) return input;
 		
@@ -107,16 +114,22 @@ public final class StringHelper {
 	@Nullable
 	public static String reverseString(@Nullable String input) {
 		if (input == null) return null;
-		return new StringBuilder(input).reverse().toString();
+		int[] codePoints = input.codePoints().toArray();
+		StringBuilder builder = new StringBuilder(input.length());
+		for (int i = codePoints.length - 1; i >= 0; i--) {
+			builder.appendCodePoint(codePoints[i]);
+		}
+		return builder.toString();
 	}
 	
 	@Nullable
 	public static String capitalizeFirstLetter(@Nullable String input) {
 		if (input == null || input.isEmpty()) return null;
-		char first = input.charAt(0);
-		if (Character.isUpperCase(first)) return input;
-		return Character.toUpperCase(first)
-			+ input.substring(1);
+		int firstCodePoint = input.codePointAt(0);
+		if (Character.isUpperCase(firstCodePoint)) return input;
+		int firstLength = Character.charCount(firstCodePoint);
+		return new String(Character.toChars(Character.toUpperCase(firstCodePoint)))
+			+ input.substring(firstLength);
 	}
 	
 	@Nullable
@@ -127,10 +140,11 @@ public final class StringHelper {
 		
 		for (String word : words) {
 			if (!word.isEmpty()) {
-				char first = word.charAt(0);
-				builder.append(Character.toUpperCase(first));
-				if (word.length() > 1) {
-					builder.append(word.substring(1));
+				int firstCodePoint = word.codePointAt(0);
+				int firstLength = Character.charCount(firstCodePoint);
+				builder.appendCodePoint(Character.toUpperCase(firstCodePoint));
+				if (word.length() > firstLength) {
+					builder.append(word.substring(firstLength));
 				}
 			}
 			builder.append(" ");
@@ -156,7 +170,7 @@ public final class StringHelper {
 		Resources resources = appContext.getResources();
 		try (
 			InputStream inputStream = resources.openRawResource(resourceId);
-			InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
+			InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
 			BufferedReader reader = new BufferedReader(inputStreamReader)
 		) {
 			String line;

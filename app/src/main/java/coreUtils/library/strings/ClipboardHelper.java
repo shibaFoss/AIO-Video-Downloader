@@ -13,44 +13,45 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
+import java.util.Collections;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.WeakHashMap;
 
 public final class ClipboardHelper {
   
   private static final Map<OnPrimaryClipChangedListener,
-    OnPrimaryClipChangedListener> activeListeners = new ConcurrentHashMap<>();
+    OnPrimaryClipChangedListener> activeListeners =
+    Collections.synchronizedMap(new WeakHashMap<>());
   
   private ClipboardHelper() {}
   
   @Nullable
   public static ClipboardManager clearClipboard(@NonNull Context context) {
     ClipboardManager clipboard = getClipboard(context);
-    if (clipboard != null) clipboard.setPrimaryClip(newPlainText("", ""));
+    if (clipboard != null) {
+      try {
+        clipboard.setPrimaryClip(newPlainText("", ""));
+      } catch (RuntimeException ignored) {
+      }
+    }
     return clipboard;
   }
   
   public static boolean hasTextInClipboard(@NonNull Context context) {
     ClipboardManager clipboard = getClipboard(context);
-    if (clipboard == null || clipboard.getPrimaryClip() == null) {
+    ClipData clip = clipboard == null ? null : getPrimaryClipSafely(clipboard);
+    if (clip == null || clip.getItemCount() <= 0) {
       return false;
     }
     
-    ClipData clip = clipboard.getPrimaryClip();
-    return clip != null
-      && clip.getItemCount() > 0
-      && clip.getItemAt(0).getText() != null
-      && clip.getItemAt(0).getText().length() > 0;
+    CharSequence text = clip.getItemAt(0).getText();
+    return text != null && text.length() > 0;
   }
   
   @NonNull
   public static String getHtmlFromClipboard(@NonNull Context context) {
     ClipboardManager clipboard = getClipboard(context);
-    if (clipboard == null || clipboard.getPrimaryClip() == null) {
-      return "";
-    }
-    
-    ClipData clip = clipboard.getPrimaryClip();
+    ClipData clip = clipboard == null ? null : getPrimaryClipSafely(clipboard);
     if (clip != null && clip.getItemCount() > 0) {
       String html = clip.getItemAt(0).getHtmlText();
       return html != null ? html : "";
@@ -62,11 +63,14 @@ public final class ClipboardHelper {
   @Nullable
   public static ClipboardManager copyHtmlToClipboard(@NonNull Context context,
                                                      @NonNull String html) {
-    if (html.isEmpty()) return null;
+    if (html == null || html.isEmpty()) return null;
     ClipboardManager clipboard = getClipboard(context);
     if (clipboard != null) {
-      ClipData htmlClipData = newHtmlText("html_clip", html, html);
-      clipboard.setPrimaryClip(htmlClipData);
+      try {
+        ClipData htmlClipData = newHtmlText("html_clip", html, html);
+        clipboard.setPrimaryClip(htmlClipData);
+      } catch (RuntimeException ignored) {
+      }
     }
     return clipboard;
   }
@@ -74,7 +78,7 @@ public final class ClipboardHelper {
   @Nullable
   public static ClipboardManager appendTextToClipboard(@NonNull Context context,
                                                        @NonNull String text) {
-    if (text.isEmpty()) return null;
+    if (text == null || text.isEmpty()) return null;
     String currentText = getTextFromClipboard(context);
     return copyTextToClipboard(context, currentText + text);
   }
@@ -82,8 +86,7 @@ public final class ClipboardHelper {
   @NonNull
   public static String getTextFromClipboard(@NonNull Context context) {
     ClipboardManager clipboard = getClipboard(context);
-    if (clipboard == null || clipboard.getPrimaryClip() == null) return "";
-    ClipData clip = clipboard.getPrimaryClip();
+    ClipData clip = clipboard == null ? null : getPrimaryClipSafely(clipboard);
     
     if (clip != null && clip.getItemCount() > 0) {
       CharSequence text = clip.getItemAt(0).getText();
@@ -96,9 +99,14 @@ public final class ClipboardHelper {
   @Nullable
   public static ClipboardManager copyTextToClipboard(@NonNull Context context,
                                                      @NonNull String text) {
-    if (text.isEmpty()) return null;
+    if (text == null || text.isEmpty()) return null;
     ClipboardManager clipboard = getClipboard(context);
-    if (clipboard != null) clipboard.setPrimaryClip(newPlainText("text_clip", text));
+    if (clipboard != null) {
+      try {
+        clipboard.setPrimaryClip(newPlainText("text_clip", text));
+      } catch (RuntimeException ignored) {
+      }
+    }
     return clipboard;
   }
   
@@ -107,8 +115,9 @@ public final class ClipboardHelper {
     ClipboardManager clipboard = getClipboard(context);
     if (clipboard == null) return;
     ListenerProxy proxy = new ListenerProxy(listener);
+    OnPrimaryClipChangedListener previous = activeListeners.put(listener, proxy);
+    if (previous != null) clipboard.removePrimaryClipChangedListener(previous);
     clipboard.addPrimaryClipChangedListener(proxy);
-    activeListeners.put(listener, proxy);
   }
   
   public static void removeClipboardListener(@NonNull Context context,
@@ -117,6 +126,15 @@ public final class ClipboardHelper {
     if (clipboard == null) return;
     OnPrimaryClipChangedListener proxy = activeListeners.remove(listener);
     if (proxy != null) clipboard.removePrimaryClipChangedListener(proxy);
+  }
+  
+  @Nullable
+  private static ClipData getPrimaryClipSafely(@NonNull ClipboardManager clipboard) {
+    try {
+      return clipboard.getPrimaryClip();
+    } catch (RuntimeException error) {
+      return null;
+    }
   }
   
   @Nullable

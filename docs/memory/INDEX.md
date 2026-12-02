@@ -18,6 +18,10 @@ Loaded with `AGENTS.md` on every session. Protocol: `docs/memory/README.md`.
 
 Newest first. Full entries in `docs/memory/log/`.
 
+- **2026-12-02 — `ClipboardHelper`+`StringHelper`** (`log/2026-12-02-strings-clipboard-fixes.md`)
+  — `.scratch/strings-clipboard/issues/01..10`; listener orphan+weak key; `getPrimaryClip`
+  snapshot+`try/catch`; null guards; `getInstance` null; `SecureRandom`; Unicode reverse/capitalize;
+  `safeCutString`; UTF-8. Build green. 
 - **2026-12-02 — storage audit + patches** (`log/2026-12-02-storage-fixes.md`)
   — `FileStorageUtility`+`MediaStoreUtils`; `.scratch/storage/issues/01..14`; `BaseApplication`
   `INSTANCE`/`isDebugBuild` corrected; `getFileSha256` `%02x`&0xFF; `writeEmptyFile` long+chunk;
@@ -58,10 +62,6 @@ Newest first. Full entries in `docs/memory/log/`.
   `DESTROYED` guard, cached `ThreadPoolExecutor` (`SynchronousQueue`), and cancellation/timeout
   handling in `*AndWait` helpers. Debug build verified passing.
 - **2026-12-02 — media class audits + fixes** (`log/2026-12-02-media-class-audits.md`)
-  — `MP4FileUtility` and `Vid2AudioConverter` audited (neither leaks memory; both have **zero
-  callers**) and fixed: non-destructive MP4 swap with validation before it, moov-before-mdat
-  box walk, time-based audio progress, single-flight cancellation with a per-run task
-  reference. `LoggerUtils`' real overload table corrected in `conventions.md`.
 
 ## Open items
 

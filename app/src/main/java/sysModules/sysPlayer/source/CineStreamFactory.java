@@ -7,7 +7,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
 import androidx.media3.common.util.UnstableApi;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 import com.nextgen.movieplugin.SubtitleFile;
 import com.nextgen.movieplugin.utils.ExtractorLink;
 

@@ -7,7 +7,7 @@ import androidx.annotation.StringRes;
 import java.io.IOException;
 import java.util.Objects;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 
 /**
  * The taxonomy of failures a source can produce.

@@ -1,6 +1,6 @@
 package dataRepo.appConfigs;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 
 import java.io.Serializable;
 

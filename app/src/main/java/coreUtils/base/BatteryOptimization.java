@@ -12,7 +12,7 @@ import android.provider.Settings;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 
 /**
  * Asks the system to spare the app when it is in the background.

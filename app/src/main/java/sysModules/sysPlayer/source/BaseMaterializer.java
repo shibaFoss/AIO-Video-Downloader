@@ -16,7 +16,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.source.MergingMediaSource;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 
 import java.util.ArrayList;
 import java.util.List;

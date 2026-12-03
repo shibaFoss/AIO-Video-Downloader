@@ -16,7 +16,7 @@ import android.view.animation.AccelerateDecelerateInterpolator;
 
 import androidx.viewbinding.ViewBinding;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 import com.nextgen.databinding.ActivityOpening1Binding;
 
 import org.jetbrains.annotations.NotNull;

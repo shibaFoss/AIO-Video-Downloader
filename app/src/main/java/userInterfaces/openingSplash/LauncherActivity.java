@@ -6,7 +6,7 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 
 import coreUtils.base.BaseApplication;
 import coreUtils.library.process.DeviceInfoUtils;

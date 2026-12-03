@@ -1,0 +1,1563 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:4747130602752506218",
+      "lastPropertyId": "67:826628888197794225",
+      "name": "AppConfigs",
+      "properties": [
+        {
+          "id": "1:8715327207349135275",
+          "name": "entityId",
+          "type": 6,
+          "flags": 129
+        },
+        {
+          "id": "2:6128750315972487365",
+          "name": "isLocaleConfigured",
+          "type": 1
+        },
+        {
+          "id": "3:8597208125081609195",
+          "name": "isTermsConditionsAgreed",
+          "type": 1
+        },
+        {
+          "id": "4:2215425407403484286",
+          "name": "isAppReviewCompleted",
+          "type": 1
+        },
+        {
+          "id": "5:2876569026566207887",
+          "name": "isUserNeedToRemindForAppUpdate",
+          "type": 1
+        },
+        {
+          "id": "6:2146670506340273140",
+          "name": "hasSkippedBatteryOptimization",
+          "type": 1
+        },
+        {
+          "id": "7:5901786262129459339",
+          "name": "hasAppCrashedRecently",
+          "type": 1
+        },
+        {
+          "id": "8:1644554537814920722",
+          "name": "lastProcessedClipboardText",
+          "type": 9
+        },
+        {
+          "id": "9:4993944182424137147",
+          "name": "defaultDownloadLocationType",
+          "type": 5
+        },
+        {
+          "id": "10:3210019440984707557",
+          "name": "selectedDownloadDirectoryPath",
+          "type": 9
+        },
+        {
+          "id": "11:5870881107094679309",
+          "name": "selectedLanguageCode",
+          "type": 9
+        },
+        {
+          "id": "12:2082992180084687667",
+          "name": "selectedRegionCode",
+          "type": 9
+        },
+        {
+          "id": "13:1886344152852521365",
+          "name": "completedDownloadsSortOrder",
+          "type": 5
+        },
+        {
+          "id": "14:217387215243412137",
+          "name": "activeDownloadsSortOrder",
+          "type": 5
+        },
+        {
+          "id": "15:7904778869079231572",
+          "name": "isCrashReportingEnabled",
+          "type": 1
+        },
+        {
+          "id": "16:5034372723466087192",
+          "name": "isAnalyticsEnabled",
+          "type": 1
+        },
+        {
+          "id": "17:6961734539268030187",
+          "name": "isPersonalizedRecommendationsEnabled",
+          "type": 1
+        },
+        {
+          "id": "18:298025885534313717",
+          "name": "isDailySuggestionsEnabled",
+          "type": 1
+        },
+        {
+          "id": "19:1803619053638710031",
+          "name": "useYtdlpAsDefaultDownloader",
+          "type": 1
+        },
+        {
+          "id": "20:8850294469530013556",
+          "name": "isNewPipeUnavailable",
+          "type": 1
+        },
+        {
+          "id": "21:4306922664122647918",
+          "name": "isMPlayerRowsImported",
+          "type": 1
+        },
+        {
+          "id": "22:2670868195945014292",
+          "name": "totalSuccessfulDownloadCount",
+          "type": 5
+        },
+        {
+          "id": "23:979854939332953740",
+          "name": "totalAppUsageDurationMs",
+          "type": 7
+        },
+        {
+          "id": "24:3465674843449617783",
+          "name": "formattedTotalUsageDuration",
+          "type": 9
+        },
+        {
+          "id": "25:6094576546788291632",
+          "name": "foregroundAppUsageDurationMs",
+          "type": 7
+        },
+        {
+          "id": "26:1285175771330919343",
+          "name": "formattedForegroundUsageDuration",
+          "type": 9
+        },
+        {
+          "id": "27:1388839556295417521",
+          "name": "pushNotificationClickCount",
+          "type": 5
+        },
+        {
+          "id": "28:7195532755164542644",
+          "name": "pushNotificationReceivedCount",
+          "type": 5
+        },
+        {
+          "id": "29:8609213127541189681",
+          "name": "languageChangeButtonClickCount",
+          "type": 5
+        },
+        {
+          "id": "30:6073389770006903559",
+          "name": "mediaPlaybackButtonClickCount",
+          "type": 5
+        },
+        {
+          "id": "31:2573808951363116302",
+          "name": "howToGuideButtonClickCount",
+          "type": 5
+        },
+        {
+          "id": "32:3300736840140938151",
+          "name": "videoUrlEditorButtonClickCount",
+          "type": 5
+        },
+        {
+          "id": "33:4697153127863218376",
+          "name": "homeHistoryMenuItemClickCount",
+          "type": 5
+        },
+        {
+          "id": "34:8049765826083830512",
+          "name": "homeBookmarksMenuItemClickCount",
+          "type": 5
+        },
+        {
+          "id": "35:3862821770323336630",
+          "name": "recentDownloadsMenuItemClickCount",
+          "type": 5
+        },
+        {
+          "id": "36:7053509522331623659",
+          "name": "homeFaviconMenuItemClickCount",
+          "type": 5
+        },
+        {
+          "id": "37:1481209066498728037",
+          "name": "versionCheckMenuItemClickCount",
+          "type": 5
+        },
+        {
+          "id": "38:5397180785233648917",
+          "name": "interstitialAdClickCount",
+          "type": 5
+        },
+        {
+          "id": "39:4366157995856333784",
+          "name": "interstitialAdImpressionCount",
+          "type": 5
+        },
+        {
+          "id": "40:658800962813945835",
+          "name": "rewardedAdClickCount",
+          "type": 5
+        },
+        {
+          "id": "41:153558023996128328",
+          "name": "rewardedAdImpressionCount",
+          "type": 5
+        },
+        {
+          "id": "42:6722833033556377995",
+          "name": "userInitiatedDownloadCount",
+          "type": 5
+        },
+        {
+          "id": "43:6520315487626807864",
+          "name": "isDownloadThumbnailHidden",
+          "type": 1
+        },
+        {
+          "id": "44:4887050651036930231",
+          "name": "isDownloadCompletionSoundEnabled",
+          "type": 1
+        },
+        {
+          "id": "45:6678822255838169859",
+          "name": "isDownloadNotificationHidden",
+          "type": 1
+        },
+        {
+          "id": "46:6010600251317516936",
+          "name": "isDownloadOpenedOnSingleClick",
+          "type": 1
+        },
+        {
+          "id": "47:7433916318560485756",
+          "name": "isDownloadAutoResumeEnabled",
+          "type": 1
+        },
+        {
+          "id": "48:7761106459380592687",
+          "name": "maxDownloadAutoResumeLimit",
+          "type": 5
+        },
+        {
+          "id": "49:1441237790347091946",
+          "name": "maxDownloadSpeedLimit",
+          "type": 6
+        },
+        {
+          "id": "50:9098778886785163876",
+          "name": "wifiOnlyDownloadEnabled",
+          "type": 1
+        },
+        {
+          "id": "51:4495067000793797",
+          "name": "httpUserAgentForDownloads",
+          "type": 9
+        },
+        {
+          "id": "52:3925756405515559054",
+          "name": "httpProxyServerForDownloads",
+          "type": 9
+        },
+        {
+          "id": "53:1051195371558044330",
+          "name": "downloadConcurrencyLimit",
+          "type": 5
+        },
+        {
+          "id": "54:7236125396015433587",
+          "name": "browserDefaultHomepageUrl",
+          "type": 9
+        },
+        {
+          "id": "55:1271993375070997790",
+          "name": "isDesktopBrowsingEnabled",
+          "type": 1
+        },
+        {
+          "id": "56:6451842145327313490",
+          "name": "isPrivateBrowsingEnabled",
+          "type": 1
+        },
+        {
+          "id": "57:7190668620848496157",
+          "name": "isAdBlockerEnabled",
+          "type": 1
+        },
+        {
+          "id": "58:8843943333373108579",
+          "name": "isJavaScriptEnabled",
+          "type": 1
+        },
+        {
+          "id": "59:8070332294112656394",
+          "name": "isImageLoadingEnabled",
+          "type": 1
+        },
+        {
+          "id": "60:8698138173226078262",
+          "name": "isPopupBlockerEnabled",
+          "type": 1
+        },
+        {
+          "id": "61:6013342400834475055",
+          "name": "isVideoGrabberEnabled",
+          "type": 1
+        },
+        {
+          "id": "62:6148790906710393898",
+          "name": "httpUserAgentForBrowser",
+          "type": 9
+        },
+        {
+          "id": "63:5572379001067158978",
+          "name": "moviesSegmentId",
+          "type": 9
+        },
+        {
+          "id": "64:2219405497924449187",
+          "name": "moviesYearFilter",
+          "type": 9
+        },
+        {
+          "id": "65:7024184609118274499",
+          "name": "moviesSortOrder",
+          "type": 5
+        },
+        {
+          "id": "66:1419300070121049742",
+          "name": "isAdultContentEnabled",
+          "type": 1
+        },
+        {
+          "id": "67:826628888197794225",
+          "name": "isAutoYtVideoQualityEnabled",
+          "type": 1
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "2:8738267231644679827",
+      "lastPropertyId": "9:3170197254679345859",
+      "name": "AppCrashedInfo",
+      "properties": [
+        {
+          "id": "1:8129897676138739707",
+          "name": "id",
+          "type": 6,
+          "flags": 129
+        },
+        {
+          "id": "2:6505696897477686557",
+          "name": "deviceId",
+          "type": 9
+        },
+        {
+          "id": "3:9157323519874167110",
+          "name": "androidVersion",
+          "type": 9
+        },
+        {
+          "id": "4:718774043101712272",
+          "name": "userCountry",
+          "type": 9
+        },
+        {
+          "id": "5:7933547501600481182",
+          "name": "userGivenMessage",
+          "type": 9
+        },
+        {
+          "id": "6:7519057737025906295",
+          "name": "crashTimestamp",
+          "type": 9
+        },
+        {
+          "id": "7:5047178499496308783",
+          "name": "applicationVersion",
+          "type": 9
+        },
+        {
+          "id": "8:8281363224861860647",
+          "name": "stackStraceInfo",
+          "type": 9
+        },
+        {
+          "id": "9:3170197254679345859",
+          "name": "detailedInfo",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "3:8425391565870686793",
+      "lastPropertyId": "24:4654441482308924422",
+      "name": "AppUser",
+      "properties": [
+        {
+          "id": "1:510458572594771797",
+          "name": "id",
+          "type": 6,
+          "flags": 129
+        },
+        {
+          "id": "2:6198958414780014591",
+          "name": "userServerId",
+          "indexId": "1:9079403030874845218",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "3:5472903647400544820",
+          "name": "userDeviceId",
+          "indexId": "2:5968943406778367018",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "4:8744213922969826271",
+          "name": "name",
+          "indexId": "3:7432987149167467740",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "5:7183481440347367543",
+          "name": "email",
+          "indexId": "4:7550539671050428453",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "6:267622584413251537",
+          "name": "isUserLoggedIn",
+          "indexId": "5:9030240034667960261",
+          "type": 1,
+          "flags": 8
+        },
+        {
+          "id": "7:1850141172362785975",
+          "name": "isEmailVerified",
+          "indexId": "6:1546741838060185670",
+          "type": 1,
+          "flags": 8
+        },
+        {
+          "id": "8:492089319642931885",
+          "name": "userWantedInGuestMode",
+          "indexId": "7:6107606397301403866",
+          "type": 1,
+          "flags": 8
+        },
+        {
+          "id": "9:9012369088164170083",
+          "name": "isPremiumUser",
+          "indexId": "8:3392369700933319972",
+          "type": 1,
+          "flags": 8
+        },
+        {
+          "id": "10:7389765266666342493",
+          "name": "isBanned",
+          "indexId": "9:4392414413033637828",
+          "type": 1,
+          "flags": 8
+        },
+        {
+          "id": "11:933596871376010104",
+          "name": "sessionToken",
+          "indexId": "10:5665360408506364350",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "12:1326766186722179196",
+          "name": "hasReferralBonus",
+          "type": 1
+        },
+        {
+          "id": "13:5469261892024305503",
+          "name": "totalReferralsCount",
+          "type": 5
+        },
+        {
+          "id": "14:3974897222405785094",
+          "name": "countryCode",
+          "type": 9
+        },
+        {
+          "id": "15:1079129267702602119",
+          "name": "languageCode",
+          "type": 9
+        },
+        {
+          "id": "16:8922142891965605628",
+          "name": "locationCity",
+          "type": 9
+        },
+        {
+          "id": "17:8760626427873527513",
+          "name": "locationRegion",
+          "type": 9
+        },
+        {
+          "id": "18:3533315749322741642",
+          "name": "networkIsp",
+          "type": 9
+        },
+        {
+          "id": "19:9179349341666066976",
+          "name": "userIpAddress",
+          "type": 9
+        },
+        {
+          "id": "20:6482658597193602791",
+          "name": "continent",
+          "type": 9
+        },
+        {
+          "id": "21:5654344548098101397",
+          "name": "continentCode",
+          "type": 9
+        },
+        {
+          "id": "22:2879171039738342270",
+          "name": "zipCode",
+          "type": 9
+        },
+        {
+          "id": "23:2430099881749488931",
+          "name": "preferredCategories",
+          "type": 9
+        },
+        {
+          "id": "24:4654441482308924422",
+          "name": "lastSeenTimestamp",
+          "type": 6
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "4:5171776475356175605",
+      "lastPropertyId": "88:627636902950920922",
+      "name": "DownloadInfo",
+      "properties": [
+        {
+          "id": "1:2533192025029413155",
+          "name": "downloadId",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8176532689201449401",
+          "name": "downloadStatus",
+          "type": 5
+        },
+        {
+          "id": "3:1008730673848829908",
+          "name": "downloadStatusInfo",
+          "type": 9
+        },
+        {
+          "id": "4:5699313757910444064",
+          "name": "userAlertMessage",
+          "type": 9
+        },
+        {
+          "id": "5:1385150945899385752",
+          "name": "isRunning",
+          "type": 1
+        },
+        {
+          "id": "6:8109485310752027504",
+          "name": "isComplete",
+          "type": 1
+        },
+        {
+          "id": "7:3432477609611061405",
+          "name": "isDeleted",
+          "type": 1
+        },
+        {
+          "id": "8:7862985563092745064",
+          "name": "isRemoved",
+          "type": 1
+        },
+        {
+          "id": "9:3464965182953925296",
+          "name": "hasUserOpenedTheFile",
+          "type": 1
+        },
+        {
+          "id": "10:540307439008689702",
+          "name": "isWaitingForNetwork",
+          "type": 1
+        },
+        {
+          "id": "11:9205708801853493019",
+          "name": "isResumeSupported",
+          "type": 1
+        },
+        {
+          "id": "12:5628460883246507504",
+          "name": "isMultiThreadSupported",
+          "type": 1
+        },
+        {
+          "id": "13:1193285105285317584",
+          "name": "isFileSizeUnknown",
+          "type": 1
+        },
+        {
+          "id": "14:7150906952770114591",
+          "name": "isDownloadFromBrowser",
+          "type": 1
+        },
+        {
+          "id": "15:8540574274368503803",
+          "name": "isFileUrlExpired",
+          "type": 1
+        },
+        {
+          "id": "16:6212743185115984614",
+          "name": "expiredUrlDialogShown",
+          "type": 1
+        },
+        {
+          "id": "17:4920423099679600440",
+          "name": "isDestinationFileMissing",
+          "type": 1
+        },
+        {
+          "id": "18:6753066567042377009",
+          "name": "isChecksumInvalid",
+          "type": 1
+        },
+        {
+          "id": "19:2793732332393611567",
+          "name": "isFileCorrupted",
+          "type": 1
+        },
+        {
+          "id": "20:6778079945097867468",
+          "name": "isSmartDirInitialized",
+          "type": 1
+        },
+        {
+          "id": "21:2785730117200332615",
+          "name": "isSmartDirEnabled",
+          "type": 1
+        },
+        {
+          "id": "22:1504249124156996560",
+          "name": "isThumbnailDisabled",
+          "type": 1
+        },
+        {
+          "id": "23:3636210682091225342",
+          "name": "isCompletionAudioEnabled",
+          "type": 1
+        },
+        {
+          "id": "24:1488288303312221428",
+          "name": "isNotificationDisabled",
+          "type": 1
+        },
+        {
+          "id": "25:1147097627967206289",
+          "name": "isAutoResumeEnabled",
+          "type": 1
+        },
+        {
+          "id": "26:1104223017763931309",
+          "name": "autoResumeRetryLimit",
+          "type": 5
+        },
+        {
+          "id": "27:8187877324704253362",
+          "name": "downloadSpeedCap",
+          "type": 6
+        },
+        {
+          "id": "28:2913421122885740259",
+          "name": "isWifiRequired",
+          "type": 1
+        },
+        {
+          "id": "29:3767115609603977498",
+          "name": "customUserAgent",
+          "type": 9
+        },
+        {
+          "id": "30:518065439019675179",
+          "name": "proxyServer",
+          "type": 9
+        },
+        {
+          "id": "31:2396523171737300944",
+          "name": "ytdlpExecutionCommand",
+          "type": 9
+        },
+        {
+          "id": "32:7877726900489157838",
+          "name": "isYtdlpInitialized",
+          "type": 1
+        },
+        {
+          "id": "33:6897556596994196010",
+          "name": "isYtdlpErrorFound",
+          "type": 1
+        },
+        {
+          "id": "34:3477962752464418098",
+          "name": "ytdlpErrorMessage",
+          "type": 9
+        },
+        {
+          "id": "35:8037310316141492048",
+          "name": "ytdlpTempOutputPath",
+          "type": 9
+        },
+        {
+          "id": "36:3321977887963346263",
+          "name": "ytdlpStatusInfo",
+          "type": 9
+        },
+        {
+          "id": "37:4073794993819120058",
+          "name": "fileName",
+          "type": 9
+        },
+        {
+          "id": "38:1154216330920134475",
+          "name": "fileMimeType",
+          "type": 9
+        },
+        {
+          "id": "39:8607665438646951902",
+          "name": "fileCategoryName",
+          "type": 9
+        },
+        {
+          "id": "40:6116669462700612734",
+          "name": "fileDirectory",
+          "type": 9
+        },
+        {
+          "id": "41:7336788610951362582",
+          "name": "fileDirectoryURI",
+          "type": 9
+        },
+        {
+          "id": "42:7338145582464875399",
+          "name": "fileContentDisposition",
+          "type": 9
+        },
+        {
+          "id": "43:406424646395921467",
+          "name": "fileChecksum",
+          "type": 9
+        },
+        {
+          "id": "44:4524944582209885076",
+          "name": "fileSiteReferrer",
+          "type": 9
+        },
+        {
+          "id": "45:2931053927354474202",
+          "name": "fileExtension",
+          "type": 9
+        },
+        {
+          "id": "46:1686292309060510762",
+          "name": "fileUrl",
+          "type": 9
+        },
+        {
+          "id": "47:892396480784133193",
+          "name": "finalFilePath",
+          "type": 9
+        },
+        {
+          "id": "48:1563819026884957741",
+          "name": "fileSize",
+          "type": 6
+        },
+        {
+          "id": "49:1980176022664168151",
+          "name": "fileSizeInFormat",
+          "type": 9
+        },
+        {
+          "id": "50:8530492707343680551",
+          "name": "downloadedByte",
+          "type": 6
+        },
+        {
+          "id": "51:5930954117603235429",
+          "name": "downloadedByteInFormat",
+          "type": 9
+        },
+        {
+          "id": "52:6897567014140934010",
+          "name": "remainingBytes",
+          "type": 6
+        },
+        {
+          "id": "53:9082540379416124730",
+          "name": "progressPercentage",
+          "type": 6
+        },
+        {
+          "id": "54:5035888166404852184",
+          "name": "progressPercentageInFormat",
+          "type": 9
+        },
+        {
+          "id": "55:8092761932163554340",
+          "name": "thumbPath",
+          "type": 9
+        },
+        {
+          "id": "56:5111889599456207257",
+          "name": "thumbnailUrl",
+          "type": 9
+        },
+        {
+          "id": "57:70829095312998455",
+          "name": "siteCookieString",
+          "type": 9
+        },
+        {
+          "id": "58:5091335096016668827",
+          "name": "extraWebHeaders",
+          "type": 13
+        },
+        {
+          "id": "59:8808774771611671429",
+          "name": "startTimeDate",
+          "type": 6
+        },
+        {
+          "id": "60:3752167075886662422",
+          "name": "startTimeDateInFormat",
+          "type": 9
+        },
+        {
+          "id": "61:6714810956715120805",
+          "name": "lastModifiedTimeDate",
+          "type": 6
+        },
+        {
+          "id": "62:632106342563528743",
+          "name": "lastModifiedTimeDateInFormat",
+          "type": 9
+        },
+        {
+          "id": "63:6361602438324479906",
+          "name": "completedTimeDate",
+          "type": 6
+        },
+        {
+          "id": "64:833238918440314903",
+          "name": "completedTimeDateInFormat",
+          "type": 9
+        },
+        {
+          "id": "65:7773335087085389552",
+          "name": "averageSpeed",
+          "type": 6
+        },
+        {
+          "id": "66:4184701079568756219",
+          "name": "averageSpeedInFormat",
+          "type": 9
+        },
+        {
+          "id": "67:3126519359498405371",
+          "name": "maxSpeed",
+          "type": 6
+        },
+        {
+          "id": "68:1786582215150830773",
+          "name": "maxSpeedInFormat",
+          "type": 9
+        },
+        {
+          "id": "69:9178459708986544239",
+          "name": "realtimeSpeed",
+          "type": 6
+        },
+        {
+          "id": "70:8652740478551769277",
+          "name": "realtimeSpeedInFormat",
+          "type": 9
+        },
+        {
+          "id": "71:7017803194193867302",
+          "name": "timeSpentInMilliSec",
+          "type": 6
+        },
+        {
+          "id": "72:5952144697648416627",
+          "name": "timeSpentInFormat",
+          "type": 9
+        },
+        {
+          "id": "73:283995159739999103",
+          "name": "remainingTimeInSec",
+          "type": 6
+        },
+        {
+          "id": "74:961012099801344681",
+          "name": "remainingTimeInFormat",
+          "type": 9
+        },
+        {
+          "id": "75:3056570372611073941",
+          "name": "resumeSessionRetryCount",
+          "type": 5
+        },
+        {
+          "id": "76:3401603419836257362",
+          "name": "totalTrackedConnectionRetries",
+          "type": 5
+        },
+        {
+          "id": "77:8096903351711329809",
+          "name": "failedChunkCount",
+          "type": 5
+        },
+        {
+          "id": "78:1091685790935013380",
+          "name": "activeThreadCount",
+          "type": 5
+        },
+        {
+          "id": "79:6038003411028489441",
+          "name": "partStartingPoint",
+          "type": 27
+        },
+        {
+          "id": "80:263108027172289519",
+          "name": "partEndingPoint",
+          "type": 27
+        },
+        {
+          "id": "81:8414653458797547436",
+          "name": "partChunkSizes",
+          "type": 27
+        },
+        {
+          "id": "82:4874586314466347002",
+          "name": "partsDownloadedByte",
+          "type": 27
+        },
+        {
+          "id": "83:2889845450774261775",
+          "name": "partProgressPercentage",
+          "type": 26
+        },
+        {
+          "id": "84:5013658202801764261",
+          "name": "videoInfoId",
+          "type": 6
+        },
+        {
+          "id": "85:1956196562734550326",
+          "name": "videoFormatId",
+          "type": 6
+        },
+        {
+          "id": "86:2081021547255783243",
+          "name": "remoteFileInfoId",
+          "type": 6
+        },
+        {
+          "id": "87:4871744604122435843",
+          "name": "mediaPlaybackDuration",
+          "type": 6
+        },
+        {
+          "id": "88:627636902950920922",
+          "name": "mediaPlaybackDurationInFormat",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "5:480862121921833997",
+      "lastPropertyId": "11:4109844672166523492",
+      "name": "MovieDetailCache",
+      "properties": [
+        {
+          "id": "1:4701001021915311764",
+          "name": "objectBoxId",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8087274470455707790",
+          "name": "tmdbId",
+          "indexId": "11:7373076018876137706",
+          "type": 5,
+          "flags": 8
+        },
+        {
+          "id": "3:4443441588047011402",
+          "name": "mediaType",
+          "indexId": "12:7322765260108845607",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "4:3054165572388365708",
+          "name": "detailJson",
+          "type": 9
+        },
+        {
+          "id": "5:3018496971186513149",
+          "name": "kitsuId",
+          "type": 9
+        },
+        {
+          "id": "6:3959529479441546979",
+          "name": "animeResolved",
+          "type": 1
+        },
+        {
+          "id": "7:1348343823286826766",
+          "name": "animeResolvedAt",
+          "type": 6
+        },
+        {
+          "id": "8:4037688900811936309",
+          "name": "simklId",
+          "type": 5
+        },
+        {
+          "id": "9:7679326992746744803",
+          "name": "malId",
+          "type": 5
+        },
+        {
+          "id": "10:2945984831260299668",
+          "name": "anilistId",
+          "type": 5
+        },
+        {
+          "id": "11:4109844672166523492",
+          "name": "updatedAt",
+          "indexId": "13:3200541093513681082",
+          "type": 6,
+          "flags": 8
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "6:7807106056795597562",
+      "lastPropertyId": "6:6450597585588873393",
+      "name": "MovieEpisodeCache",
+      "properties": [
+        {
+          "id": "1:3230714809349048483",
+          "name": "objectBoxId",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:3243857579073648751",
+          "name": "tmdbId",
+          "indexId": "14:5507695249592965832",
+          "type": 5,
+          "flags": 8
+        },
+        {
+          "id": "3:8717093806799933625",
+          "name": "seasonNumber",
+          "indexId": "15:4926600801246788188",
+          "type": 5,
+          "flags": 8
+        },
+        {
+          "id": "4:1326314909649471913",
+          "name": "mediaType",
+          "indexId": "16:5522338883878385556",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "5:8367952970825198081",
+          "name": "seasonJson",
+          "type": 9
+        },
+        {
+          "id": "6:6450597585588873393",
+          "name": "updatedAt",
+          "indexId": "17:4691902035674564256",
+          "type": 6,
+          "flags": 8
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "7:6387914106655518823",
+      "lastPropertyId": "4:8439221238971508466",
+      "name": "MovieFeedCache",
+      "properties": [
+        {
+          "id": "1:5197639213866584500",
+          "name": "objectBoxId",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:4388622255642487047",
+          "name": "key",
+          "indexId": "18:5631563861875537150",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "3:3253953098792933763",
+          "name": "itemsJson",
+          "type": 9
+        },
+        {
+          "id": "4:8439221238971508466",
+          "name": "updatedAt",
+          "indexId": "19:6115502385407892988",
+          "type": 6,
+          "flags": 8
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "8:1479693006941211142",
+      "lastPropertyId": "5:6175093876752202767",
+      "name": "PlayerQueueRow",
+      "properties": [
+        {
+          "id": "1:3667501383701105377",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8429277528866523184",
+          "name": "name",
+          "indexId": "20:697375380789936685",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "3:6424462335122682702",
+          "name": "kind",
+          "type": 5
+        },
+        {
+          "id": "4:7196472367962106872",
+          "name": "createdAt",
+          "type": 6
+        },
+        {
+          "id": "5:6175093876752202767",
+          "name": "updatedAt",
+          "type": 6
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "9:4620871735788440944",
+      "lastPropertyId": "9:1306801748171423923",
+      "name": "PlayerSessionRow",
+      "properties": [
+        {
+          "id": "1:1862768404956603602",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:339037979183275290",
+          "name": "queueId",
+          "type": 6
+        },
+        {
+          "id": "3:8071697346704246059",
+          "name": "trackId",
+          "type": 6
+        },
+        {
+          "id": "4:6176607700050762271",
+          "name": "positionMs",
+          "type": 6
+        },
+        {
+          "id": "5:335287825714607513",
+          "name": "shuffled",
+          "type": 1
+        },
+        {
+          "id": "6:7398997697298421215",
+          "name": "ordinal",
+          "type": 5
+        },
+        {
+          "id": "7:6416053017090934001",
+          "name": "repeatMode",
+          "type": 5
+        },
+        {
+          "id": "8:1893986774439224550",
+          "name": "playMode",
+          "type": 9
+        },
+        {
+          "id": "9:1306801748171423923",
+          "name": "updatedAt",
+          "type": 6
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "10:6987811580067817206",
+      "lastPropertyId": "17:5755223774348138463",
+      "name": "PlayerTrackRow",
+      "properties": [
+        {
+          "id": "1:3280873936297254717",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:4315438456460200435",
+          "name": "queueId",
+          "indexId": "21:6022383932800118562",
+          "type": 6,
+          "flags": 8
+        },
+        {
+          "id": "3:3465702675240447691",
+          "name": "type",
+          "indexId": "22:5230053762645354139",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "4:2713034375577161845",
+          "name": "trackId",
+          "indexId": "23:5585124452792836926",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "5:7611966093063475311",
+          "name": "ordinal",
+          "type": 5
+        },
+        {
+          "id": "6:5818739953594449177",
+          "name": "title",
+          "type": 9
+        },
+        {
+          "id": "7:1623824439643799299",
+          "name": "artwork",
+          "type": 9
+        },
+        {
+          "id": "8:1109587412034276093",
+          "name": "uploader",
+          "type": 9
+        },
+        {
+          "id": "9:2947880510398756832",
+          "name": "payloadJson",
+          "type": 9
+        },
+        {
+          "id": "10:3517386322595503606",
+          "name": "builtInSubtitlesJson",
+          "type": 9
+        },
+        {
+          "id": "11:3435706093541192708",
+          "name": "attachedSubtitlesJson",
+          "type": 9
+        },
+        {
+          "id": "12:6158573734529622721",
+          "name": "overridesJson",
+          "type": 9
+        },
+        {
+          "id": "13:4574662301850714477",
+          "name": "durationMs",
+          "type": 6
+        },
+        {
+          "id": "14:788831476569201877",
+          "name": "positionMs",
+          "type": 6
+        },
+        {
+          "id": "15:8094640726921300648",
+          "name": "playedAt",
+          "type": 6
+        },
+        {
+          "id": "16:5276864988851074021",
+          "name": "completed",
+          "type": 1
+        },
+        {
+          "id": "17:5755223774348138463",
+          "name": "missing",
+          "type": 1
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "11:1440621508310848285",
+      "lastPropertyId": "1:1413815058740581770",
+      "name": "RemoteFileInfo",
+      "properties": [
+        {
+          "id": "1:1413815058740581770",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "12:8534379945571562003",
+      "lastPropertyId": "1:2440331382756591491",
+      "name": "VideoFormateInfo",
+      "properties": [
+        {
+          "id": "1:2440331382756591491",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "13:8018416952714150022",
+      "lastPropertyId": "1:9110829999924567083",
+      "name": "VideoMetaInfo",
+      "properties": [
+        {
+          "id": "1:9110829999924567083",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "14:2093035914759208597",
+      "lastPropertyId": "1:5656747238680399526",
+      "name": "WebHistoryInfo",
+      "properties": [
+        {
+          "id": "1:5656747238680399526",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "15:7194916241292021804",
+      "lastPropertyId": "26:6842265787613022851",
+      "name": "YtStreamInfo",
+      "properties": [
+        {
+          "id": "1:5456879445387830747",
+          "name": "objectBoxId",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:4032682477737556093",
+          "name": "url",
+          "indexId": "24:678000567195819575",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "3:9194432331288302643",
+          "name": "streamId",
+          "indexId": "25:7369528163944764896",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "4:1341460752754216783",
+          "name": "customCategory",
+          "indexId": "26:2042449071538104485",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "5:2689351683537211716",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "6:6306498380487800018",
+          "name": "description",
+          "type": 9
+        },
+        {
+          "id": "7:8129314026065456410",
+          "name": "uploadDate",
+          "type": 6
+        },
+        {
+          "id": "8:6392809309841425070",
+          "name": "duration",
+          "type": 6
+        },
+        {
+          "id": "9:1498238234922643441",
+          "name": "viewCounts",
+          "type": 6
+        },
+        {
+          "id": "10:1454285772542792664",
+          "name": "cacheCreatedAt",
+          "type": 6
+        },
+        {
+          "id": "11:7317699193369922066",
+          "name": "cacheExpiryTime",
+          "type": 6
+        },
+        {
+          "id": "12:6537799333749390358",
+          "name": "uploaderName",
+          "type": 9
+        },
+        {
+          "id": "13:7805415444915685582",
+          "name": "uploaderUrl",
+          "type": 9
+        },
+        {
+          "id": "14:7311117920457640325",
+          "name": "uploaderAvatarUrl",
+          "type": 9
+        },
+        {
+          "id": "15:7795481706823964729",
+          "name": "thumbnailUrl",
+          "type": 9
+        },
+        {
+          "id": "16:3887997357785967361",
+          "name": "category",
+          "type": 9
+        },
+        {
+          "id": "17:8480681055151614794",
+          "name": "tags",
+          "type": 9
+        },
+        {
+          "id": "18:6925348919095583741",
+          "name": "streamType",
+          "indexId": "27:6993805641297929743",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "19:1623376792424559362",
+          "name": "serviceId",
+          "type": 5
+        },
+        {
+          "id": "20:6350375783772168151",
+          "name": "ageLimit",
+          "type": 5
+        },
+        {
+          "id": "21:527553664002641432",
+          "name": "isShortFormContent",
+          "indexId": "28:8894627187993009386",
+          "type": 1,
+          "flags": 8
+        },
+        {
+          "id": "22:4601417888735399021",
+          "name": "hasSubtitles",
+          "indexId": "29:2710267664869648818",
+          "type": 1,
+          "flags": 8
+        },
+        {
+          "id": "23:1276441363249985198",
+          "name": "lastWatchedAt",
+          "indexId": "30:2029450038994101074",
+          "type": 6,
+          "flags": 8
+        },
+        {
+          "id": "24:7975880799917458814",
+          "name": "watchCount",
+          "type": 5
+        },
+        {
+          "id": "25:2004543592540634440",
+          "name": "recommendationReasonOrdinal",
+          "type": 5
+        },
+        {
+          "id": "26:6842265787613022851",
+          "name": "contentSourceOrdinal",
+          "type": 5
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "15:7194916241292021804",
+  "lastIndexId": "30:2029450038994101074",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}

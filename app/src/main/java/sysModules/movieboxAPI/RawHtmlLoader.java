@@ -5,7 +5,7 @@ import android.content.res.Resources;
 
 import androidx.annotation.NonNull;
 
-import com.nextgen.R;
+import com.tubeaio.R;
 
 import java.io.BufferedReader;
 import java.io.IOException;

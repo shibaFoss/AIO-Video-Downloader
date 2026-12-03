@@ -20,7 +20,6 @@ import androidx.appcompat.view.ContextThemeWrapper;
 
 import com.tubeaio.R;
 
-import coreUtils.base.BaseActivity;
 import coreUtils.library.networks.URLUtility;
 import coreUtils.library.strings.StringHelper;
 

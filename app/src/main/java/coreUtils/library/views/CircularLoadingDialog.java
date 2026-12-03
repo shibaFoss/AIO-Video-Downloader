@@ -18,7 +18,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.lang.ref.WeakReference;
 
-import coreUtils.base.BaseActivity;
 import coreUtils.library.process.LoggerUtils;
 
 public final class CircularLoadingDialog {

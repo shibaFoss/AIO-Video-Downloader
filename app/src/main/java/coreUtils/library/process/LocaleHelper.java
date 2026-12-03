@@ -10,8 +10,6 @@ import androidx.preference.PreferenceManager;
 
 import java.util.Locale;
 
-import coreUtils.base.BaseActivity;
-
 public final class LocaleHelper {
   
   private static final String KEY_LANGUAGE = "selected_language";

@@ -38,7 +38,6 @@ import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import coreUtils.base.BaseApplication;
 import coreUtils.library.networks.URLUtility;
 import coreUtils.library.process.LoggerUtils;
 import coreUtils.library.strings.StringHelper;

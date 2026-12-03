@@ -9,7 +9,6 @@ import androidx.appcompat.widget.AppCompatTextView;
 
 import com.tubeaio.R;
 
-import coreUtils.base.BaseActivity;
 import coreUtils.library.process.LoggerUtils;
 import coreUtils.library.strings.StringHelper;
 

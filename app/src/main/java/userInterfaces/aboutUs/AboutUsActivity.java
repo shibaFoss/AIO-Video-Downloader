@@ -14,7 +14,6 @@ import com.tubeaio.databinding.ActivityAboutUsBinding;
 
 import java.util.Locale;
 
-import coreUtils.base.BaseActivity;
 import coreUtils.library.process.IntentLinkHelper;
 import coreUtils.library.process.LoggerUtils;
 import coreUtils.library.process.VersionInfo;

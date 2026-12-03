@@ -17,7 +17,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-import coreUtils.base.BaseApplication;
 import coreUtils.library.networks.NetworkUtils;
 
 public final class DeviceInfoUtils {

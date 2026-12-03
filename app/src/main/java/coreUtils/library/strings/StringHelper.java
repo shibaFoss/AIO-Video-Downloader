@@ -21,7 +21,6 @@ import java.security.SecureRandom;
 import java.util.Locale;
 import java.util.Random;
 
-import coreUtils.base.BaseApplication;
 import coreUtils.library.process.LocaleHelper;
 import coreUtils.library.process.LoggerUtils;
 

@@ -8,8 +8,6 @@ import androidx.core.app.ActivityOptionsCompat;
 
 import com.tubeaio.R;
 
-import coreUtils.base.BaseActivity;
-
 @SuppressWarnings("deprecation")
 public final class ActivityAnimator {
 	

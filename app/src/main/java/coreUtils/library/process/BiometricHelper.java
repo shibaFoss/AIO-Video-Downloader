@@ -13,8 +13,6 @@ import com.tubeaio.R;
 
 import java.util.concurrent.Executor;
 
-import coreUtils.base.BaseActivity;
-
 public final class BiometricHelper {
 
   private static final LoggerUtils logger = LoggerUtils.from(BiometricHelper.class);

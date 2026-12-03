@@ -21,7 +21,6 @@ import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
 
-import coreUtils.base.BaseApplication;
 import coreUtils.library.process.LogSanitizer;
 import coreUtils.library.process.LoggerUtils;
 

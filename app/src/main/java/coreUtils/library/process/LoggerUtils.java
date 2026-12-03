@@ -8,8 +8,6 @@ import java.io.PrintWriter;
 import java.io.Serializable;
 import java.io.StringWriter;
 
-import coreUtils.base.BaseApplication;
-
 public final class LoggerUtils implements Serializable {
   
   private final Class<?> class_;
